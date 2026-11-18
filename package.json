@@ -1,0 +1,43 @@
+{
+  "name": "nuit-info-2026",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+		"build": "prisma generate && next build",
+		"start": "next start",
+		"lint": "eslint . --ext .ts,.tsx",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"db:studio": "prisma studio",
+		"db:migrate": "prisma migrate dev",
+		"db:push": "prisma db push",
+		"db:generate": "prisma generate",
+		"db:reset": "prisma migrate reset",
+		"db:seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "@prisma/client": "^5.22.0",
+		"@tabler/icons-react": "^3.44.0",
+		"bcryptjs": "^3.0.3",
+		"jsonwebtoken": "^9.0.3",
+		"zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "typescript": "^5",
+		"@types/jsonwebtoken": "^9.0.10",
+    "tailwindcss": "4.3.3",
+		"prettier": "^3.8.3",
+		"prisma": "^5.22.0",
+		"tsx": "^4.21.0"
+  }
+}
