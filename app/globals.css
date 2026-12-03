@@ -1,21 +1,140 @@
 @import "tailwindcss";
 
+/* Palette sombre et mystérieuse : brun-gris profond, texte parchemin, accent laiton terni */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #1c1916;
+  --foreground: #e6ddd0;
+  --accent: #b8915a;
+  --silhouette: #0a0908;
+  --silhouette-detail: #191512;
+  --rim: rgba(214, 180, 130, 0.38);
+  --halo: rgba(184, 145, 90, 0.2);
+  /* Lueurs qui dérivent : laiton chaud, cuivre, et un bleu froid venu du futur */
+  --lueur-1: rgba(196, 150, 88, 0.18);
+  --lueur-2: rgba(178, 96, 52, 0.12);
+  --lueur-3: rgba(96, 132, 178, 0.1);
+}
+
+/* Variante encore plus sombre (ex. passage dans le tunnel) avec data-theme="dark" sur <html> */
+[data-theme="dark"] {
+  --background: #0f0e0d;
+  --foreground: #d9d1c4;
+  --accent: #9c7a4a;
+  --silhouette: #000000;
+  --silhouette-detail: #0d0b0a;
+  --rim: rgba(214, 180, 130, 0.22);
+  --halo: rgba(184, 145, 90, 0.1);
+  --lueur-1: rgba(196, 150, 88, 0.14);
+  --lueur-2: rgba(178, 96, 52, 0.1);
+  --lueur-3: rgba(96, 132, 178, 0.08);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-silhouette: var(--silhouette);
+  --color-silhouette-detail: var(--silhouette-detail);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-titre: var(--font-special-elite);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Le rescapé : formes noires avec un fin liseré de lumière, qui respirent doucement */
+.buste {
+  transform-origin: 50% 100%;
+  animation: buste-respire 7s ease-in-out infinite;
+}
+
+.buste-forme {
+  background: var(--silhouette);
+  border: 1.5px solid var(--rim);
+}
+
+/* Trois lueurs qui dérivent lentement dans la page, chacune à son rythme */
+.lueur {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+/* Grande lueur chaude, qui tourne autour de la tête du rescapé */
+.lueur-1 {
+  top: -4vh;
+  right: 6vw;
+  width: min(40vw, 72vh);
+  background: radial-gradient(circle, var(--lueur-1), transparent 62%);
+  animation: lueur-derive-1 26s ease-in-out infinite alternate;
+}
+
+/* Lueur cuivrée, qui monte et descend le long du corps */
+.lueur-2 {
+  bottom: -14vh;
+  right: 18vw;
+  width: min(32vw, 56vh);
+  background: radial-gradient(circle, var(--lueur-2), transparent 62%);
+  animation: lueur-derive-2 34s ease-in-out infinite alternate;
+}
+
+/* Lueur froide, qui traverse la page derrière le menu */
+.lueur-3 {
+  top: 20vh;
+  left: -12vw;
+  width: min(28vw, 50vh);
+  background: radial-gradient(circle, var(--lueur-3), transparent 62%);
+  animation: lueur-derive-3 41s ease-in-out infinite alternate;
+}
+
+@keyframes buste-respire {
+  50% {
+    transform: translateY(-4px) scale(1.006);
   }
 }
 
+@keyframes lueur-derive-1 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  35% {
+    transform: translate(-12vw, 10vh) scale(1.12);
+  }
+  70% {
+    transform: translate(4vw, 22vh) scale(0.92);
+  }
+  100% {
+    transform: translate(-6vw, -4vh) scale(1.05);
+  }
+}
+
+@keyframes lueur-derive-2 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  40% {
+    transform: translate(14vw, -24vh) scale(1.15);
+  }
+  100% {
+    transform: translate(-16vw, -10vh) scale(0.9);
+  }
+}
+
+@keyframes lueur-derive-3 {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(38vw, -14vh) scale(1.2);
+  }
+  100% {
+    transform: translate(22vw, 30vh) scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buste,
+  .lueur {
+    animation: none;
+  }
+}
