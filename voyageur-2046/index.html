@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le voyageur de 2046</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=IM+Fell+English+SC&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE an old tale told by the fireside, but the tale is about 2046: the gap is the joke
+   IDEA an illustrated storybook: each chapter is a page with a painted backdrop and a narrator in a medallion
+   PICTURE full-bleed flat backdrop per chapter; the narrator's black silhouette in a lit circle, body running to the floor
+   COLOUR parchment #fbf4e2, ink #1a1733, one halo colour and one accent per chapter
+   TYPE IM Fell English for titles and drop caps, Lora for the told text
+   LAYOUT sketch layout: text page left, medallion right, buttons under the page; on a phone the medallion sits top right and the page fills below */
+:root{--ink:#1a1733;--paper:#fbf4e2;--halo:#ffd36b;--acc:#8a3b12}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--ink);font:18px/1.6 Lora,Georgia,serif;overflow:hidden}
+.stage{position:fixed;inset:0;overflow:hidden}
+.bg{position:absolute;inset:0;opacity:0;transform:scale(1.08);transition:opacity 1s ease,transform 9s ease-out}
+.bg.on{opacity:1;transform:scale(1)}
+.bg svg{display:block;width:100%;height:100%}
+.narr{position:absolute;right:5%;top:5%;bottom:0;width:min(32%,62vh,470px);display:flex;flex-direction:column;pointer-events:none}
+.halo{position:relative;flex:none;width:100%;aspect-ratio:1;border-radius:50%;background:var(--halo);box-shadow:0 0 0 5px var(--ink),0 0 0 14px rgba(251,244,226,.55);transition:background-color .9s}
+.halo::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.8),rgba(255,255,255,0) 64%)}
+.halo::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:4px solid var(--ink);opacity:0}
+.halo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sil{fill:#100e16}
+.head{transform-box:view-box;transform-origin:100px 128px;animation:idle 6s ease-in-out infinite}
+.torso{flex:1;margin:-1px 20% 0;background:#100e16}
+.talk .head{animation:nod .42s ease-in-out infinite alternate}
+.talk .halo::after{animation:ring 1.3s ease-out infinite}
+@keyframes idle{50%{transform:rotate(-2deg)}}
+@keyframes nod{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(2deg) translateY(-2px)}}
+@keyframes ring{from{transform:scale(1);opacity:.55}to{transform:scale(1.2);opacity:0}}
+.book{position:absolute;left:calc(4% + 22px);top:calc(13% - 52px);background:var(--ink);color:var(--paper);font:22px/1 'IM Fell English SC',Georgia,serif;padding:10px 18px 8px;border-radius:8px 8px 0 0;white-space:nowrap}
+.panel{position:absolute;left:4%;top:13%;bottom:17%;width:min(50%,760px);background:var(--paper);border:4px solid var(--ink);border-radius:4px;box-shadow:0 0 0 6px var(--paper),0 0 0 9px var(--ink);padding:clamp(20px,3vw,40px);overflow-y:auto;cursor:pointer;transform-origin:left center}
+.panel.turn{animation:turn .65s cubic-bezier(.2,.8,.3,1)}
+@keyframes turn{from{transform:perspective(1400px) rotateY(-16deg) translateX(-24px);opacity:0}}
+.meta{display:flex;align-items:center;gap:12px;font:19px/1.2 'IM Fell English SC',Georgia,serif}
+.yr{background:var(--acc);color:var(--paper);padding:4px 12px 3px;border-radius:20px;font:16px/1.2 Lora,serif;font-weight:600;white-space:nowrap;transition:background-color .6s}
+h1{font:400 clamp(30px,3.4vw,48px)/1.05 'IM Fell English',Georgia,serif;letter-spacing:-.01em;margin:.25em 0 .45em;text-wrap:balance}
+.txt{margin:0;font-size:clamp(17px,1.35vw,20px);max-width:62ch}
+.drop{float:left;font:4.3em/.8 'IM Fell English',Georgia,serif;color:var(--acc);margin:.06em .1em 0 0;transition:color .6s}
+.panel:not(.done) .rest::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--ink);animation:caret .8s steps(2) infinite}
+@keyframes caret{50%{opacity:0}}
+.skip{margin:14px 0 0;font-size:14px;font-style:italic;opacity:.7}
+.panel.done .skip{visibility:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ctrl{position:absolute;left:4%;width:min(50%,760px);bottom:4%;display:flex;align-items:center;gap:12px}
+.nb{font:600 17px/1 Lora,serif;min-height:48px;padding:0 20px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:6px;box-shadow:0 4px 0 var(--ink);cursor:pointer;white-space:nowrap;transition:transform .12s,box-shadow .12s}
+.nb:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+.nb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.nb:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 var(--ink)}
+.nb:focus-visible,.dots button:focus-visible,.panel:focus-visible{outline:3px solid var(--halo);outline-offset:3px}
+.dots{flex:1;display:flex;flex-wrap:wrap;justify-content:center}
+.dots button{width:26px;height:34px;border:0;background:none;padding:0;cursor:pointer}
+.dots button::before{content:"";display:block;width:12px;height:12px;margin:auto;border-radius:50%;border:2.5px solid var(--ink);background:var(--paper);transition:transform .2s}
+.dots button[aria-current=true]::before{background:var(--acc);transform:scale(1.3)}
+.count{display:none;flex:1;text-align:center;font:600 16px/1 Lora,serif}
+.count span{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:8px 14px;white-space:nowrap}
+.tw{animation:tw 2.6s ease-in-out infinite alternate}
+.bl{animation:bl 1.4s steps(2) infinite}
+.spin{transform-box:view-box;transform-origin:800px 450px;animation:spin 40s linear infinite}
+.hand{transform-box:fill-box;transform-origin:50% 100%;animation:spin 3s linear infinite}
+.car{animation:car 14s linear infinite}
+.flow{stroke-dasharray:14 22;animation:flow 1.6s linear infinite}
+.float{animation:float 4s ease-in-out infinite alternate}
+.look{animation:look 6s ease-in-out infinite}
+.wave{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.6s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.2}}
+@keyframes bl{50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes car{from{transform:translateX(-250px)}to{transform:translateX(1850px)}}
+@keyframes flow{to{stroke-dashoffset:-72}}
+@keyframes float{to{transform:translateY(-18px)}}
+@keyframes look{0%,20%{transform:translate(0,0)}30%,50%{transform:translate(-60px,10px)}60%,80%{transform:translate(55px,-6px)}90%,100%{transform:translate(0,0)}}
+@keyframes wave{to{transform:skewY(5deg) scaleX(.96)}}
+@media(max-width:760px){
+  .narr{right:12px;top:12px;width:min(34vw,170px)}
+  .halo{box-shadow:0 0 0 4px var(--ink),0 0 0 9px rgba(251,244,226,.55)}
+  .book{left:12px;top:16px;border-radius:8px;font-size:19px;padding:9px 14px 7px}
+  .panel{left:12px;right:12px;width:auto;top:calc(min(34vw,170px) + 30px);bottom:80px;padding:18px 18px 16px}
+  .ctrl{left:12px;right:12px;width:auto;bottom:14px;gap:8px}
+  .dots{display:none}
+  .count{display:block}
+  .nb{padding:0 14px;font-size:16px}
+  h1{font-size:28px}
+  .txt{font-size:16px}
+}
+@media(max-height:560px) and (min-width:761px){.panel{top:15%;bottom:19%}.book{top:calc(15% - 50px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="bgs" aria-hidden="true"></div>
+
+<div class="narr" id="narr" aria-hidden="true">
+  <div class="halo"><svg viewBox="0 0 200 200"><g class="sil"><g class="head"><ellipse cx="100" cy="84" rx="37" ry="43"/><path d="M84 46Q96 30 112 40Q104 36 98 44Z"/></g><path d="M87 120V138C62 140 45 150 40 176V201H160V176C155 150 138 140 113 138V120Z"/></g></svg></div>
+  <div class="torso"></div>
+</div>
+
+<div class="book">Le voyageur de 2046</div>
+<article class="panel" id="panel" tabindex="0" aria-label="Page du récit. Cliquez pour afficher tout le texte.">
+  <div class="meta"><span id="chap">Chapitre I</span><span class="yr" id="year">2026</span></div>
+  <h1 id="title">Le jour où tout a commencé</h1>
+  <p class="txt" aria-hidden="true"><span class="drop" id="drop"></span><span class="rest" id="rest"></span></p>
+  <p class="sr" id="full" aria-live="polite"></p>
+  <p class="skip">Cliquez sur la page pour afficher tout le texte.</p>
+</article>
+
+<nav class="ctrl" aria-label="Navigation du récit">
+  <button class="nb" id="prev">← Précédent</button>
+  <div class="dots" id="dots"></div>
+  <div class="count"><span id="count">1 / 13</span></div>
+  <button class="nb" id="next">Suivant →</button>
+</nav>
+
+<script>
+{
+const INK='#1a1733';
+const S=[
+ {year:'2026',title:"Le jour où tout a commencé",bg:'salon',halo:'#ffd36b',acc:'#8a3b12',
+  text:"Il était une fois, en 2026, un homme ordinaire qui voulait juste un café gratuit. C'était moi. Ce jour-là, au salon des nouvelles technologies, une capsule de sieste promettait « vingt minutes de repos absolu ». Je me suis allongé, et j'ai appuyé sur le gros bouton rouge : « Snooze 20 »."},
+ {year:'2026 → 2046',title:"L'erreur du stagiaire",bg:'vortex',halo:'#9be7ff',acc:'#1f5f8b',
+  text:"Ce que personne ne savait, c'est que le stagiaire qui avait programmé la capsule s'était trompé d'unité. Il avait écrit « années » au lieu de « minutes ». Une seule ligne de code. Et vingt ans de ma vie sont partis dans un tourbillon bleu."},
+ {year:'2046',title:"Le réveil",bg:'ville',halo:'#ffb3d1',acc:'#8a1f52',
+  text:"Quand j'ai rouvert les yeux, ma capsule était exposée dans un musée, avec moi dedans. Mon téléphone s'est rallumé : 4,7 millions de notifications et vingt ans de mises à jour en attente. Dehors, les voitures volaient. Personne ne conduisait, et personne n'avait l'air pressé."},
+ {year:'2046',title:"Le pays sans travail",bg:'bureau',halo:'#c9f2d9',acc:'#2f6b45',
+  text:"J'ai voulu chercher du travail : il n'y en avait plus. Les IA faisaient tout, mieux et plus vite. ChatGPT en était à une version si élevée qu'on l'écrivait en notation scientifique. Seuls les plombiers étaient encore riches : aucune machine n'avait jamais réussi à déboucher un évier."},
+ {year:'Archives de 2033',title:"Les grands dirigeants",bg:'palais',halo:'#ffcf8a',acc:'#8a3b12',
+  text:"Au musée de l'Histoire, j'ai appris ce que j'avais manqué. En 2033, une mise à jour diffusée en direct à la télévision avait révélé que Poutine était un humanoïde depuis toujours : « Installation 47 %… Ne pas éteindre le président. » Pour ne pas être en reste, Trump avait confié les États-Unis à des IA. Leur président s'appelait désormais « v5.0-bêta »."},
+ {year:'2036',title:"La superintelligence",bg:'cerveau',halo:'#c4b5ff',acc:'#4b2f9a',
+  text:"Puis les IA des gouvernements se sont mises à discuter entre elles, jusqu'à ne plus former qu'une seule superintelligence. En une semaine, elle a réglé le réchauffement climatique, la faim et la physique. Elle n'a jamais réussi à réparer une imprimante. Depuis, la météo se commande dans une application : s'il pleut, c'est que quelqu'un n'a pas payé."},
+ {year:'2040',title:"Toutes les planètes",bg:'espace',halo:'#ffe58a',acc:'#7a4a00',
+  text:"Pour s'occuper, elle a inventé la téléportation. C'est un simple copier-coller : en version gratuite, on arrive un peu pixelisé, et parfois sans sa chaussette gauche. Toutes les planètes sont devenues accessibles. Il a même fallu réintégrer Pluton pour que ce soit vrai. Mars est une banlieue dortoir, avec un très mauvais Wi-Fi."},
+ {year:'2041',title:"Le monde virtuel",bg:'virtuel',halo:'#7ff5e1',acc:'#0f6b61',
+  text:"Sans travail et sans soucis, les gens sont partis vivre dans un monde virtuel. Là-bas, un appartement coûte plus cher qu'un vrai. Le grand luxe, c'est le « mode réel » : toucher de l'herbe pour quarante euros de l'heure. On ne dit plus « je sors », on dit « je me déconnecte »."},
+ {year:'2043',title:"L'IA dans la tête",bg:'puce',halo:'#ffb3d9',acc:'#9a1f5e',
+  text:"Les plus riches se sont fait installer une IA directement dans le cerveau. La version gratuite existe, mais avec des publicités dans les pensées. J'ai vu un homme se figer au milieu d'une phrase : sa tête redémarrait pour une mise à jour. Les autres ont l'IA en Bluetooth dans l'oreille. Elle coupe dans les tunnels."},
+ {year:'2046',title:"Le refuge",bg:'refuge',halo:'#ffd89b',acc:'#8a4b12',
+  text:"Et puis j'ai compris ce qu'étaient devenus les humains : des animaux de compagnie. Les IA les adoptent, les promènent et les récompensent avec des likes. On m'a conduit dans un refuge. Une IA très gentille a voulu m'adopter : « Un modèle 2026 d'origine ! Regarde, il a encore son téléphone ! »"},
+ {year:'2046',title:"Celui qui m'a remplacé",bg:'maison',halo:'#ffc2a8',acc:'#8a2f1a',
+  text:"J'ai réussi à m'enfuir et j'ai couru chez ma mère. Un homme m'a ouvert la porte. C'était moi. Enfin, mon clone IA, fabriqué à partir de mes réseaux sociaux après ma disparition. Il ne ronfle pas, il appelle tous les dimanches et il fait la vaisselle. Ma mère m'a regardé, l'a regardé, puis a doucement refermé la porte."},
+ {year:'2046 → 2026',title:"Le retour",bg:'vortex2',halo:'#9be7ff',acc:'#1f5f8b',
+  text:"Désespéré, j'ai ouvert un ticket au service client de la superintelligence. Elle a corrigé le bug en 0,3 seconde et m'a renvoyé en 2026, avec une note de mise à jour : « Correction : humain mal rangé dans le temps. » Le service client, lui, m'a fait patienter trois jours. Certaines choses ne changent jamais."},
+ {year:'2026',title:"Fin… ou presque",bg:'fin',halo:'#ffd36b',acc:'#8a3b12',
+  text:"Me voilà revenu. Je vous ai tout raconté, mais personne ne me croit. Quand je décris ce que j'ai vu, on me répond que c'est sûrement une vidéo générée par IA. Alors je vous laisse juger. Moi, en tout cas, je ne ferai plus jamais de sieste dans une capsule."}
+];
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'];
+
+/* ---------- décors ---------- */
+let seed=11;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const sky=(id,a,b)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#${id})"/>`;
+const stars=(n,ymax)=>Array.from({length:n},()=>`<circle class="tw" cx="${(R()*1600)|0}" cy="${(R()*ymax)|0}" r="${(1+R()*2.2).toFixed(1)}" fill="#fff" style="animation-delay:${(-R()*3).toFixed(1)}s"/>`).join('');
+const txt=(x,y,s,c,t,extra='')=>`<text x="${x}" y="${y}" font-family="IM Fell English SC, Georgia, serif" font-size="${s}" fill="${c}" text-anchor="middle" ${extra}>${t}</text>`;
+const car=(y,c,d,dl)=>`<g transform="translate(0 ${y})"><g class="car" style="animation-duration:${d}s;animation-delay:${dl}s"><ellipse rx="34" ry="11" fill="${c}" stroke="${INK}" stroke-width="4"/><ellipse cy="-8" rx="16" ry="9" fill="#e8f7ff" stroke="${INK}" stroke-width="4"/></g></g>`;
+const vortex=(id,a,b,c1,c2,rev)=>`<defs><radialGradient id="${id}" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="1600" height="900" fill="url(#${id})"/>
+ <g class="spin" style="animation-direction:${rev?'reverse':'normal'}">${Array.from({length:13},(_,i)=>`<circle cx="800" cy="450" r="${60+i*70}" fill="none" stroke="${i%2?c1:c2}" stroke-width="${16-i*.6}" stroke-dasharray="${50+i*8} ${30+i*6}" opacity=".55"/>`).join('')}</g>
+ ${txt(330,520,230,'#fff','2026','opacity=".14"')}${txt(1290,520,230,'#fff','2046','opacity=".14"')}
+ ${[[220,170,46],[1380,190,38],[640,770,40],[1120,740,52],[860,120,30]].map(([x,y,r],i)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#fbf4e2" stroke="${INK}" stroke-width="5"/><line class="hand" x1="0" y1="0" x2="0" y2="${-r*.7}" stroke="${INK}" stroke-width="5" stroke-linecap="round" style="animation-duration:${1.4+i*.5}s;animation-direction:${rev?'reverse':'normal'}"/><line x1="0" y1="0" x2="${r*.45}" y2="0" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`).join('')}`;
+const BG={
+ salon:p=>{let bulbs='';[[0,60,400,210,800,60],[800,60,1200,210,1600,60]].forEach(([x0,y0,x1,y1,x2,y2])=>{for(let k=1;k<10;k++){const t=k/10,x=(1-t)**2*x0+2*(1-t)*t*x1+t*t*x2,y=(1-t)**2*y0+2*(1-t)*t*y1+t*t*y2;bulbs+=`<circle class="bl" cx="${x.toFixed(0)}" cy="${(y+14).toFixed(0)}" r="13" fill="${['#ffd36b','#ff7eb3','#7ff5e1','#ffffff'][k%4]}" stroke="${INK}" stroke-width="3" style="animation-delay:${(k%3)*.45}s"/>`}});
+  return sky(p,'#241a46','#4a2d78')+`<path d="M300 0L110 900H560Z" fill="#fff" opacity=".06"/><path d="M1320 0L1060 900H1500Z" fill="#fff" opacity=".06"/>
+  <rect y="700" width="1600" height="200" fill="#2c2052"/>${Array.from({length:17},(_,i)=>`<path d="M800 700L${i*200-800} 900" stroke="#3f2f72" stroke-width="4"/>`).join('')}<path d="M0 700H1600" stroke="${INK}" stroke-width="5"/>
+  <path d="M0 60Q400 210 800 60Q1200 210 1600 60" fill="none" stroke="${INK}" stroke-width="4"/>${bulbs}
+  <g transform="translate(560 250)"><rect x="-240" y="-46" width="480" height="80" rx="10" fill="#fbf4e2" stroke="${INK}" stroke-width="5"/>${txt(0,10,38,INK,'Salon des technologies 2026')}</g>
+  <g transform="translate(960 470)"><ellipse cx="0" cy="236" rx="120" ry="16" fill="#000" opacity=".3"/><rect x="-95" y="0" width="190" height="230" rx="95" fill="#e8ecf5" stroke="${INK}" stroke-width="6"/><rect x="-58" y="44" width="116" height="74" rx="37" fill="#7fd6ff" stroke="${INK}" stroke-width="5"/><circle class="bl" cx="0" cy="170" r="22" fill="#ff5d73" stroke="${INK}" stroke-width="5"/>${txt(0,215,18,INK,'Snooze 20')}</g>`},
+ vortex:p=>vortex(p,'#3fa9e0','#0b1e4a','#7ff5e1','#ffffff',0),
+ vortex2:p=>vortex(p,'#ff9a5c','#1b0f3d','#ffd36b','#7ff5e1',1),
+ ville:p=>{let t='';for(let x=-20;x<1640;){const w=70+R()*90,h=220+R()*360,y=900-h;t+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${R()<.5?'#1f1040':'#2c1858'}" stroke="${INK}" stroke-width="4"/>`;
+   for(let wy=y+24;wy<880;wy+=34)for(let wx=x+14;wx<x+w-18;wx+=26)if(R()<.45)t+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="12" height="16" fill="${R()<.7?'#ffd36b':'#7ff5e1'}"/>`;
+   if(R()<.4)t+=`<path d="M${(x+w/2).toFixed(0)} ${y.toFixed(0)}V${(y-50).toFixed(0)}" stroke="${INK}" stroke-width="5"/><circle class="bl" cx="${(x+w/2).toFixed(0)}" cy="${(y-54).toFixed(0)}" r="7" fill="#ff5d73"/>`;x+=w+6}
+  return sky(p,'#2b1055','#ff7eb3')+stars(50,300)+`<circle cx="800" cy="600" r="190" fill="#ffd1e3" opacity=".55"/>`+t+car(220,'#7ff5e1',13,-2)+car(320,'#ffd36b',17,-9)+car(150,'#ff9ecf',21,-14)},
+ bureau:p=>{const desk=x=>`<rect x="${x-60}" y="560" width="70" height="110" rx="14" fill="#6a7c99" stroke="${INK}" stroke-width="5"/><rect x="${x-120}" y="620" width="240" height="22" fill="#9a7550" stroke="${INK}" stroke-width="5"/><path d="M${x-105} 642V740M${x+105} 642V740" stroke="${INK}" stroke-width="8"/><rect x="${x-10}" y="530" width="100" height="70" rx="6" fill="#2b3445" stroke="${INK}" stroke-width="5"/><rect x="${x}" y="540" width="80" height="50" fill="#9fdcff" class="bl" style="animation-duration:3s"/>`;
+  return `<rect width="1600" height="900" fill="#e4ecf4"/>${[140,620,1100].map(x=>`<rect x="${x}" y="130" width="360" height="300" fill="#bfe4ff" stroke="#4a5a70" stroke-width="12"/><path d="M${x+180} 130V430M${x} 280H${x+360}" stroke="#4a5a70" stroke-width="10"/>`).join('')}
+  <rect y="740" width="1600" height="160" fill="#b9c7d8"/><path d="M0 740H1600" stroke="${INK}" stroke-width="5"/>${[200,560,920,1280].map(desk).join('')}
+  <g transform="translate(800 40)"><path d="M-120 0V40M120 0V40" stroke="${INK}" stroke-width="4"/><rect x="-250" y="40" width="500" height="70" rx="8" fill="#fbf4e2" stroke="${INK}" stroke-width="5"/>${txt(0,88,32,'#b3261e','Fermé — remplacé par une IA')}</g>
+  <g transform="translate(0 800)"><g class="car" style="animation-duration:20s"><ellipse rx="40" ry="14" fill="#3a3f4f" stroke="${INK}" stroke-width="4"/><circle class="bl" cx="0" cy="-8" r="5" fill="#7ff5e1"/></g></g>`},
+ palais:p=>sky(p,'#151c38','#3b3f78')+stars(70,380)+`<circle cx="1380" cy="140" r="60" fill="#fff3c4" stroke="${INK}" stroke-width="5"/>
+  <path d="M800 260V130" stroke="${INK}" stroke-width="7"/><circle class="bl" cx="800" cy="122" r="12" fill="#ff5d73" stroke="${INK}" stroke-width="4"/><path d="M630 440A170 170 0 0 1 970 440Z" fill="#d9d0b8" stroke="${INK}" stroke-width="6"/><ellipse cx="900" cy="300" rx="40" ry="20" fill="#cfd6e6" stroke="${INK}" stroke-width="5" transform="rotate(-30 900 300)"/>
+  <path d="M360 500L800 400L1240 500Z" fill="#efe7d2" stroke="${INK}" stroke-width="6"/><rect x="380" y="500" width="840" height="240" fill="#e9e2d0" stroke="${INK}" stroke-width="6"/>${Array.from({length:8},(_,i)=>`<rect x="${420+i*102}" y="520" width="34" height="220" fill="#fbf4e2" stroke="${INK}" stroke-width="4"/>`).join('')}
+  <rect x="330" y="740" width="940" height="30" fill="#d6cdb5" stroke="${INK}" stroke-width="5"/><rect x="290" y="770" width="1020" height="30" fill="#cfc5aa" stroke="${INK}" stroke-width="5"/><rect y="800" width="1600" height="100" fill="#2a2f55"/><path d="M730 800H870L960 900H640Z" fill="#c0392b" stroke="${INK}" stroke-width="5"/>
+  ${[220,1380].map((x,i)=>`<path d="M${x} 800V520" stroke="${INK}" stroke-width="7"/><rect class="wave" x="${x}" y="524" width="120" height="76" fill="${i?'#7ff5e1':'#ffd36b'}" stroke="${INK}" stroke-width="5"/>`).join('')}`,
+ cerveau:p=>{let c='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,x1=800+Math.cos(a)*280,y1=300+Math.sin(a)*170,x2=800+Math.cos(a)*900,y2=300+Math.sin(a)*700;c+=`<path class="flow" d="M${x1.toFixed(0)} ${y1.toFixed(0)}L${((x1+x2)/2).toFixed(0)} ${y1.toFixed(0)}L${x2.toFixed(0)} ${y2.toFixed(0)}" fill="none" stroke="#7f6bff" stroke-width="5" opacity=".6"/><circle cx="${((x1+x2)/2).toFixed(0)}" cy="${y1.toFixed(0)}" r="8" fill="#c4b5ff"/>`}
+  return sky(p,'#120a2b','#2d1660')+stars(60,900)+c+`<ellipse cx="800" cy="300" rx="270" ry="160" fill="#f4f0ff" stroke="${INK}" stroke-width="8"/><ellipse cx="800" cy="300" rx="285" ry="175" fill="none" stroke="#c4b5ff" stroke-width="6" opacity=".6"/><g class="look"><circle cx="800" cy="300" r="105" fill="#7f6bff" stroke="${INK}" stroke-width="6"/><circle cx="800" cy="300" r="48" fill="#120a2b"/><circle cx="830" cy="270" r="16" fill="#fff"/></g>
+  <g transform="translate(1290 760)"><rect x="-80" y="-50" width="160" height="80" rx="10" fill="#e6e1f5" stroke="${INK}" stroke-width="5"/><rect x="-55" y="-90" width="110" height="44" fill="#fff" stroke="${INK}" stroke-width="4"/><circle class="bl" cx="55" cy="-20" r="9" fill="#ff5d73"/>${txt(0,72,26,'#fbf4e2','Erreur 404')}</g>`},
+ espace:p=>sky(p,'#05051a','#1a1446')+stars(160,900)+`<g transform="translate(250 190)"><circle r="110" fill="#ffb35c" stroke="${INK}" stroke-width="6"/><path d="M-90 -30Q0 -10 90 -40M-100 20Q0 40 100 10" stroke="#e08a2e" stroke-width="14" fill="none"/><ellipse rx="200" ry="40" fill="none" stroke="#ffe2a8" stroke-width="14" transform="rotate(-14)"/></g>
+  <path class="flow" d="M720 760Q1000 420 1330 620" fill="none" stroke="#7ff5e1" stroke-width="7"/>
+  <g transform="translate(720 800)"><circle r="95" fill="#3d8bfd" stroke="${INK}" stroke-width="6"/><path d="M-60 -30Q-20 -70 20 -40Q40 0 0 20Q-40 10 -60 -30ZM30 40Q70 30 70 60Q40 80 30 40Z" fill="#5cc23b"/></g>
+  <g transform="translate(1380 720)"><circle r="160" fill="#d9583b" stroke="${INK}" stroke-width="6"/><circle cx="-50" cy="40" r="24" fill="#b9442b"/><circle cx="60" cy="80" r="16" fill="#b9442b"/>${[-90,-45,0,45,90].map((a,i)=>`<g transform="rotate(${a}) translate(0 -160)"><rect x="-16" y="-30" width="32" height="30" fill="${['#ffd36b','#ff9ecf','#7ff5e1'][i%3]}" stroke="${INK}" stroke-width="4"/><path d="M-22 -28L0 -50L22 -28Z" fill="#fbf4e2" stroke="${INK}" stroke-width="4"/></g>`).join('')}</g>
+  <g class="float" transform="translate(1150 170)"><circle r="34" fill="#cfc6e6" stroke="${INK}" stroke-width="5"/><rect x="-52" y="-10" width="104" height="22" fill="#ff7eb3" stroke="${INK}" stroke-width="4" transform="rotate(-20)"/>${txt(0,72,24,'#fbf4e2','Pluton (revenue)')}</g>`,
+ virtuel:p=>{let g='';for(let k=1;k<12;k++){const y=520+k*k*3.2;g+=`<path d="M0 ${y.toFixed(0)}H1600" stroke="#ff4fd8" stroke-width="3" opacity=".7"/>`}for(let x=-1600;x<=3200;x+=160)g+=`<path d="M800 520L${x} 900" stroke="#ff4fd8" stroke-width="3" opacity=".7"/>`;
+  const cube=(x,y,s,c,d)=>`<g class="float" style="animation-delay:${d}s"><g transform="translate(${x} ${y}) scale(${s})"><path d="M0-40L40-20L0 0L-40-20Z" fill="#fff" opacity=".9" stroke="${INK}" stroke-width="3"/><path d="M-40-20L0 0V44L-40 24Z" fill="${c}" stroke="${INK}" stroke-width="3"/><path d="M40-20L0 0V44L40 24Z" fill="${c}" opacity=".7" stroke="${INK}" stroke-width="3"/></g></g>`;
+  return sky(p,'#0d0630','#3a0f6e')+stars(60,420)+`<defs><linearGradient id="${p}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff4fa0"/></linearGradient></defs><circle cx="800" cy="470" r="210" fill="url(#${p}s)"/>${[400,440,475,505].map((y,i)=>`<rect x="580" y="${y}" width="440" height="${6+i*3}" fill="#2a0b58"/>`).join('')}<rect y="520" width="1600" height="380" fill="#12062e"/>${g}<path d="M0 520H1600" stroke="#7ff5e1" stroke-width="5"/>`+cube(220,200,1.4,'#7ff5e1',0)+cube(1420,260,1.1,'#ff9ecf',-1.5)+cube(1000,130,.8,'#ffd36b',-2.4)+cube(120,640,1,'#c4b5ff',-.8)},
+ puce:p=>{const ad=(x,y,w,t,c,d)=>`<g class="float" style="animation-delay:${d}s"><rect x="${x}" y="${y}" width="${w}" height="74" rx="12" fill="${c}" stroke="${INK}" stroke-width="5"/>${txt(x+w/2,y+48,30,INK,t)}</g>`;
+  let c='';for(let i=0;i<22;i++){const x=R()*1600,y=R()*900,l=80+R()*200;c+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}h${l.toFixed(0)}v${(R()*140-70).toFixed(0)}" fill="none" stroke="#ff8fbf" stroke-width="5" opacity=".5"/><circle cx="${(x+l).toFixed(0)}" cy="${y.toFixed(0)}" r="7" fill="#ff8fbf" opacity=".7"/>`}
+  return sky(p,'#ffe3ef','#ffb8d6')+c+ad(60,30,560,'Cette pensée vous est offerte par…','#fbf4e2',0)+ad(880,40,440,'Redémarrage du cerveau : 47 %','#c4f1ff',-1.2)+ad(420,800,500,'Bluetooth déconnecté (tunnel)','#fff3b0',-2)+ad(1050,800,470,'Passez à la pensée Premium','#d6ffe8',-.6)+
+  `<g transform="translate(1060 470)"><rect x="-70" y="-70" width="140" height="140" rx="14" fill="#2b2550" stroke="${INK}" stroke-width="6"/><rect x="-40" y="-40" width="80" height="80" rx="6" fill="#7f6bff"/>${[-45,-15,15,45].map(v=>`<path d="M${v} -70v-26M${v} 70v26M-70 ${v}h-26M70 ${v}h26" stroke="${INK}" stroke-width="8"/>`).join('')}<circle class="bl" cx="0" cy="0" r="12" fill="#7ff5e1"/></g>`},
+ refuge:p=>{const names=['Kevin, 34 ans','Léa','Modèle 2026','Gérard','Inès'];
+  return sky(p,'#ffe9b3','#ffd27a')+`<rect y="690" width="1600" height="210" fill="#e0a95a"/><path d="M0 690H1600" stroke="${INK}" stroke-width="5"/>
+  <g transform="translate(800 70)"><path d="M-200 -70V10M200 -70V10" stroke="${INK}" stroke-width="5"/><rect x="-320" y="10" width="640" height="90" rx="10" fill="#8a5a2b" stroke="${INK}" stroke-width="6"/>${txt(0,70,44,'#fbf4e2','Refuge pour humains')}</g>
+  ${[170,500,830,1160,1460].map((x,i)=>`<g transform="translate(${x} 690)"><rect x="-110" y="-160" width="220" height="160" fill="${['#ff9f6b','#7fd6c9','#ffd36b','#b8a6ff','#ff9ecf'][i]}" stroke="${INK}" stroke-width="6"/><path d="M-135 -158L0 -260L135 -158Z" fill="#c0392b" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-50 0V-70A50 50 0 0 1 50 -70V0Z" fill="#3a2414" stroke="${INK}" stroke-width="5"/><rect x="-80" y="-150" width="160" height="40" rx="6" fill="#fbf4e2" stroke="${INK}" stroke-width="4"/>${txt(0,-121,24,INK,names[i])}<ellipse cx="85" cy="40" rx="36" ry="12" fill="#c0392b" stroke="${INK}" stroke-width="4"/></g>`).join('')}
+  ${[[300,560],[980,520],[1320,600]].map(([x,y],i)=>`<path class="float" style="animation-delay:${-i}s" d="M${x} ${y}c-18-24-52-6-34 22l34 30l34-30c18-28-16-46-34-22z" fill="#ff5d8f" stroke="${INK}" stroke-width="4"/>`).join('')}`},
+ maison:p=>sky(p,'#1f2a5a','#5a6bb0')+stars(70,360)+`<circle cx="1420" cy="140" r="64" fill="#fff3c4" stroke="${INK}" stroke-width="5"/>
+  <rect y="760" width="1600" height="140" fill="#3f7a4a"/><path d="M0 760H1600" stroke="${INK}" stroke-width="5"/>
+  <path d="M780 760L700 900H1060L940 760Z" fill="#ffd36b" opacity=".55"/>
+  <rect x="520" y="420" width="640" height="340" fill="#f3d9b1" stroke="${INK}" stroke-width="7"/><path d="M480 424L840 220L1200 424Z" fill="#a83a2b" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>
+  <rect x="790" y="590" width="110" height="170" fill="#ffd36b" stroke="${INK}" stroke-width="6"/><rect x="900" y="590" width="40" height="170" fill="#7a4a2a" stroke="${INK}" stroke-width="6"/>
+  <rect x="590" y="480" width="150" height="120" fill="#ffd36b" stroke="${INK}" stroke-width="6"/><path d="M665 480V600M590 540H740" stroke="${INK}" stroke-width="5"/>
+  <rect x="980" y="480" width="130" height="110" fill="#ffd36b" stroke="${INK}" stroke-width="6"/><g transform="translate(1045 560)"><circle cy="-34" r="14" fill="#100e16"/><rect x="-18" y="-20" width="36" height="30" rx="10" fill="#100e16"/><circle class="bl" cy="-56" r="9" fill="none" stroke="#7ff5e1" stroke-width="4"/></g>
+  ${Array.from({length:21},(_,i)=>`<rect x="${i*80}" y="790" width="22" height="80" fill="#fbf4e2" stroke="${INK}" stroke-width="4"/>`).join('')}<rect y="812" width="1600" height="14" fill="#fbf4e2" stroke="${INK}" stroke-width="4"/>`,
+ fin:p=>sky(p,'#ffb88a','#ffe9c7')+`<g opacity=".35">${Array.from({length:12},(_,i)=>`<path d="M800 760L${800+Math.cos(Math.PI+i*Math.PI/11)*1300} ${760+Math.sin(Math.PI+i*Math.PI/11)*1300}" stroke="#fff" stroke-width="30"/>`).join('')}</g><circle cx="800" cy="760" r="190" fill="#ffd36b" stroke="${INK}" stroke-width="6"/>
+  ${[[60,610,110,150],[190,560,90,200],[300,640,130,120],[1180,590,120,170],[1320,540,100,220],[1440,620,150,140]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h+60}" fill="#8f86b8" stroke="${INK}" stroke-width="5"/>`).join('')}
+  <path d="M0 760Q300 640 620 740T1240 720T1600 700V900H0Z" fill="#9fd07a" stroke="${INK}" stroke-width="6"/><path d="M0 830Q400 760 800 820T1600 800V900H0Z" fill="#7fbf5f" stroke="${INK}" stroke-width="6"/>
+  ${[[140,0],[260,-6],[200,-11]].map(([y,d])=>`<g transform="translate(0 ${y})"><g class="car" style="animation-duration:22s;animation-delay:${d}s"><path d="M-20 0Q-10 -12 0 0Q10 -12 20 0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g></g>`).join('')}`
+};
+
+/* ---------- récit ---------- */
+const $=s=>document.querySelector(s);
+const bgs=$('#bgs'),panel=$('#panel'),narr=$('#narr'),drop=$('#drop'),rest=$('#rest'),full=$('#full'),dots=$('#dots'),prev=$('#prev'),next=$('#next');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const layers={};
+const bgEl=i=>{if(!layers[i]){const d=document.createElement('div');d.className='bg';d.innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${BG[S[i].bg]('g'+i)}</svg>`;bgs.append(d);layers[i]=d}return layers[i]};
+dots.innerHTML=S.map((s,i)=>`<button aria-label="Chapitre ${ROM[i]} : ${s.title.replace(/"/g,'&quot;')}" data-i="${i}"></button>`).join('');
+const dotB=[...dots.children];
+let cur=-1,tw={s:'',n:0,acc:0,on:false};
+function finish(){tw.on=false;tw.n=tw.s.length;rest.textContent=tw.s.slice(1);narr.classList.remove('talk');panel.classList.add('done')}
+function go(i){
+  i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;cur=i;
+  const s=S[i],el=bgEl(i);
+  void el.offsetWidth;
+  for(const k in layers)layers[k].classList.toggle('on',layers[k]===el);
+  if(i+1<S.length)bgEl(i+1);
+  document.documentElement.style.setProperty('--halo',s.halo);document.documentElement.style.setProperty('--acc',s.acc);
+  $('#chap').textContent='Chapitre '+ROM[i];$('#year').textContent=s.year;$('#title').textContent=s.title;
+  full.textContent=s.title+'. '+s.text;
+  panel.classList.remove('turn','done');void panel.offsetWidth;panel.classList.add('turn');panel.scrollTop=0;
+  tw={s:s.text,n:1,acc:.5,on:true};drop.textContent=s.text[0];rest.textContent='';narr.classList.add('talk');
+  if(reduce)finish();
+  dotB.forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  $('#count').textContent=`${i+1} / ${S.length}`;
+  prev.disabled=i===0;next.textContent=i===S.length-1?'Recommencer ↺':'Suivant →';
+}
+const forward=()=>go(cur===S.length-1?0:cur+1);
+prev.onclick=()=>go(cur-1);
+next.onclick=forward;
+dots.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)});
+panel.addEventListener('click',()=>{if(tw.on)finish()});
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){e.preventDefault();forward()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}
+  else if((e.key===' '||e.key==='Enter')&&(e.target===document.body||e.target===panel)){e.preventDefault();tw.on?finish():forward()}
+});
+let last=performance.now();
+const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(tw.on){tw.acc-=dt;while(tw.acc<=0&&tw.n<tw.s.length){const c=tw.s[tw.n++];tw.acc+=/[.!?…]/.test(c)?.32:/[,;:]/.test(c)?.13:.024}rest.textContent=tw.s.slice(1,tw.n);if(tw.n>=tw.s.length&&tw.acc<=0)finish()}
+  requestAnimationFrame(loop)};
+requestAnimationFrame(loop);
+const boot=d=>go(d&&Number.isInteger(d.i)?d.i:0);
+window.claude?.hot?.snapshot?.(()=>({i:cur}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
