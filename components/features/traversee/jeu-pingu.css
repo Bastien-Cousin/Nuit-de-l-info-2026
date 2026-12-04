@@ -199,7 +199,13 @@
   flex: 1 1 220px;
 }
 
-.pingu-score,
+.pingu-statistiques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-variant-numeric: tabular-nums;
+}
+
 .pingu-etat {
   display: block;
 }
