@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import eurotunnel from "@/public/illustrations/eurotunnel.webp";
+import kps from "@/public/illustrations/LOGO_KPS.webp";
+import redBull from "@/public/illustrations/red-bull.webp";
+
+// Les défis relevés pendant la nuit. Sans logo, le nom s'affiche à la place.
+const DEFIS: { nom: string; logo?: StaticImageData }[] = [
+  { nom: "Nuit de l’Info" },
+  { nom: "Eurotunnel", logo: eurotunnel },
+  { nom: "Red Bull", logo: redBull },
+  { nom: "KPS", logo: kps },
+];
 
 export const metadata: Metadata = {
   title: "Crédits | Rescapé de 2046",
@@ -22,6 +34,24 @@ export default function Credits() {
           <ul className="mt-3 list-disc space-y-1 pl-5">
             <li>Bastien Cousin</li>
             <li>Pierre Deldalle</li>
+          </ul>
+        </section>
+
+        <section className="py-6">
+          <h2 className="mb-4 font-titre text-xl text-accent sm:text-2xl">Défis</h2>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {DEFIS.map((defi) => (
+              <li
+                key={defi.nom}
+                className="flex h-28 items-center justify-center rounded-sm border border-foreground/15 bg-[#f3eee6] p-4"
+              >
+                {defi.logo ? (
+                  <Image src={defi.logo} alt={defi.nom} className="max-h-full w-auto object-contain" sizes="200px" />
+                ) : (
+                  <span className="text-center font-titre text-lg leading-tight text-[#1c1916]">{defi.nom}</span>
+                )}
+              </li>
+            ))}
           </ul>
         </section>
 
