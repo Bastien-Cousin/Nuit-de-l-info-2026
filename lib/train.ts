@@ -85,7 +85,7 @@ export const ETAPES: EtapeTrain[] = [
   },
   {
     texte:
-      "Trump l'a su avant tout le monde. Pour ne pas se faire distancer, il a confié les États-Unis à des IA. Elles disent « tremendous » toutes les trois phrases.",
+      "Trump l'a su avant tout le monde. Pour ne pas se faire distancer, il a confié les États-Unis à des IA.",
     langue: "fr",
     tunnel: true,
     reseau: false,
@@ -162,8 +162,8 @@ export const SECRETS: Texte[] = [
     en: "Putin: a robot all along. The cable runs under the table.",
   },
   {
-    fr: "USA : gouvernés par des IA. « Tremendous » toutes les 3 phrases.",
-    en: "USA: run by AIs. “Tremendous” every 3 sentences.",
+    fr: "USA : confiés à des IA par Trump lui-même.",
+    en: "USA: handed over to AIs by Trump himself.",
   },
   {
     fr: "Les humains ? Adoptés par les IA, comme des chats.",

@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CHAPITRES } from "@/lib/chapitres";
 import { ETAPES, ETAPE_CENSURE, SECRETS, TRAIN, UI, type Langue } from "@/lib/train";
+import poutine from "@/public/illustrations/poutine.webp";
+import trump from "@/public/illustrations/trump.webp";
 import Dialogue from "../chapitre/Dialogue";
 import DecorTrain from "./DecorTrain";
 import PanneauGare from "./PanneauGare";
@@ -29,6 +31,13 @@ const ETAPE_JEU = ETAPES.findIndex((e) => e.evenement === "pause");
 // Il s'efface pendant le jeu et pendant le contrôle britannique (place au décor).
 const ETAPE_CARNET = 3;
 const SANS_CARNET = new Set([ETAPE_JEU, ...ETAPES.flatMap((e, i) => (e.langue === "en" ? [i] : []))]);
+
+// Les photos scotchées à côté du carnet, à la réplique où l'on parle de chacun (repérée par son secret)
+const etapeDuSecret = (secret: number) => ETAPES.findIndex((e) => e.secrets?.includes(secret));
+const PHOTOS = [
+  { etape: etapeDuSecret(0), image: poutine, legende: "Poutine, en pleine recharge" },
+  { etape: etapeDuSecret(1), image: trump, legende: "Trump, avant de passer la main" },
+];
 
 function Scene({ suite }: SceneTrainProps) {
   const [etape, setEtape] = useState(0);
@@ -66,15 +75,6 @@ function Scene({ suite }: SceneTrainProps) {
         >
           {UI.menu[langue]}
         </Link>
-        {/* TEMPORAIRE (dev) : accès direct à chaque chapitre, à retirer avant la mise en ligne */}
-        {CHAPITRES.map((c) => (
-          <Link key={c.numero} href={`/chapitres/${c.numero}`} className="ml-3 text-xs underline">
-            {c.numero}
-          </Link>
-        ))}
-        <Link href="/chapitres/train" className="ml-3 text-xs underline">
-          train
-        </Link>
         <p className="mt-5 flex items-center gap-3 text-xs tracking-[0.28em] text-accent uppercase">
           <span aria-hidden="true" className="h-px w-8 bg-accent" />
           {UI.chapitre[langue]} · {TRAIN.annee} · {TRAIN.lieu[langue]}
@@ -92,6 +92,17 @@ function Scene({ suite }: SceneTrainProps) {
       {/* Le carnet de ce qu'il n'a pas le droit de dire, censuré quand le réseau revient */}
       {etape >= ETAPE_CARNET && !SANS_CARNET.has(etape) && (
         <Carnet etape={etape} langue={langue} censure={etape >= ETAPE_CENSURE} />
+      )}
+
+      {/* La photo de celui dont on parle, scotchée à côté du carnet */}
+      {PHOTOS.map(
+        (p) =>
+          p.etape === etape && (
+            <figure key={p.legende} className="trn-photo" aria-hidden="true">
+              <Image src={p.image} alt="" className="trn-photo-image" sizes="(max-width: 767px) 40vw, 18vw" />
+              <figcaption className="trn-photo-legende">{p.legende}</figcaption>
+            </figure>
+          ),
       )}
 
       {/* Pause en famille : le mini-jeu */}

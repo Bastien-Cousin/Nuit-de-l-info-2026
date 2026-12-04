@@ -13,15 +13,21 @@ import "./decor-teleportation.css";
 //   3. plus d'embouteillages, plus de retards : le panneau fait le bilan ;
 //   4. la dernière élève fait un signe, disparaît, revient chercher sa lettre oubliée, et repart.
 
-const ETOILES = Array.from({ length: 32 }, (_, i) => {
+const ETOILES = Array.from({ length: 16 }, (_, i) => {
   const r = alea(1600 + i);
   return { x: r() * 100, y: r() * 40, taille: 1 + r(), duree: 3 + r() * 5, delai: -r() * 8 };
 });
 
-// Maisons de la ville au loin, où les élèves réapparaissent
-const MAISONS = Array.from({ length: 16 }, (_, i) => {
+// Quelques maisons au loin, où les élèves réapparaissent (peu nombreuses : le fond reste calme)
+const MAISONS = Array.from({ length: 8 }, (_, i) => {
   const r = alea(1700 + i);
-  return { largeur: 2.5 + r() * 3, hauteur: 3 + r() * 7, fenetre: r() > 0.4 };
+  return { largeur: 2.5 + r() * 2.5, hauteur: 3 + r() * 5, fenetre: r() > 0.4 };
+});
+
+// Particules qui montent dans le portail quand il est allumé
+const PARTICULES = Array.from({ length: 8 }, (_, i) => {
+  const r = alea(1750 + i);
+  return { x: 22 + r() * 56, delai: -r() * 2.4, duree: 1.8 + r() * 1.2 };
 });
 
 // Arrivées : un éclair sur une maison au loin, au rythme des départs (une toutes les 1,6 s)
@@ -29,6 +35,7 @@ const ARRIVEES = [12, 31, 47, 66, 83].map((x, i) => ({ x, delai: -i * 1.6 }));
 
 const ELEVES = [0, 1, 2, 3, 4];
 
+// Fiches scotchées, à droite, chacune à sa place (voir .tp-panneau-1 et .tp-panneau-3)
 const PANNEAUX: Record<number, string[]> = {
   1: ["Téléportation · depuis 2035", "colis ✓", "sandwich ✓", "humain ✓"],
   3: ["Bilan des trajets", "embouteillages : 0", "retards de train : 0", "« j'arrive dans 5 min » : 0", "école → maison : 0,2 s"],
@@ -83,14 +90,24 @@ export default function DecorTeleportation({ etape }: { etape: number }) {
         </div>
       </div>
 
-      {/* 3. La cabine de téléportation */}
+      {/* 3. Le portail de téléportation : une arche en métal, le tourbillon dedans, et sa plateforme */}
       <div className="tp-couche" style={profondeur(11)}>
+        <span className="tp-socle" />
         <div className="tp-portail">
           <span className="tp-vortex" />
+          {PARTICULES.map((p, i) => (
+            <span
+              key={i}
+              className="tp-particule"
+              style={{ left: `${p.x}%`, animationDelay: `${p.delai}s`, animationDuration: `${p.duree}s` }}
+            />
+          ))}
           <span className="tp-anneau" />
-          <span className="tp-anneau tp-anneau-2" />
         </div>
-        <span className="tp-socle" />
+        <div className="tp-arche">
+          <span className="tp-voyant" />
+          <span className="tp-plaque">Téléport</span>
+        </div>
       </div>
 
       {/* 4. La cour : sol, file d'élèves, socles à colis et la dernière élève */}
@@ -110,7 +127,7 @@ export default function DecorTeleportation({ etape }: { etape: number }) {
         <span className="tp-lettre" />
 
         {Object.entries(PANNEAUX).map(([n, lignes]) => (
-          <div key={n} className={`fiche tp-panneau ${etape === Number(n) ? "tp-actif" : ""}`}>
+          <div key={n} className={`fiche tp-panneau tp-panneau-${n} ${etape === Number(n) ? "tp-actif" : ""}`}>
             {lignes.map((l, i) => (
               <p key={l} className={i === 0 ? "fiche-titre" : ""}>
                 {l}
