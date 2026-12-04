@@ -1,9 +1,17 @@
 // Contenu des chapitres : un objet par chapitre, dans l'ordre du récit.
 // Pour modifier ce que raconte le rescapé, il suffit d'éditer le tableau "repliques".
 
-export type Emotion = "calme" | "effraye" | "amuse" | "surpris" | "choque" | "impressionne";
+export type Emotion = "calme" | "effraye" | "amuse" | "surpris" | "choque" | "impressionne" | "soulage";
 
-export type Decor = "salle-iut" | "musee-ia" | "paris-hologramme" | "sans-mot-de-passe" | "metiers-ia" | "teleportation" | "rechauffement";
+export type Decor =
+  | "salle-iut"
+  | "musee-ia"
+  | "paris-hologramme"
+  | "sans-mot-de-passe"
+  | "metiers-ia"
+  | "teleportation"
+  | "rechauffement"
+  | "climat-gueri";
 
 export type Chapitre = {
   numero: number;
@@ -125,6 +133,21 @@ export const CHAPITRES: Chapitre[] = [
       "Depuis 2037, le réchauffement s'est emballé. En France, l'été, il fait 50 °C. À midi, les rues sont vides : on vit la nuit.",
       "Le progrès a guéri des maladies et supprimé les embouteillages… mais il a aussi fait chauffer la planète beaucoup plus vite.",
       "Et personne ne sait vraiment ce qui viendra après. C'est la première fois, ici, que j'ai eu vraiment peur.",
+    ],
+  },
+  {
+    numero: 7,
+    titre: "Le réchauffement climatique a disparu",
+    annee: 2038,
+    decor: "climat-gueri",
+    emotion: "soulage",
+    // Suite directe du chapitre 6 : les IA ont réparé toutes seules ce que leurs propres serveurs avaient causé
+    repliques: [
+      "Rassurez-vous : cet été à 50 °C, c'était 2037. Le pire de l'histoire… et le dernier.",
+      "En 2038, les IA ont compris que le problème, c'était elles : leurs serveurs chauffaient la planète. Personne n'a eu besoin de le leur dire.",
+      "Alors elles ont réparé leurs dégâts toutes seules : des serveurs refroidis par la mer, alimentés par le soleil et le vent.",
+      "Puis elles ont fait le reste : des forêts replantées arbre par arbre, et le CO₂ aspiré du ciel, transformé en pierre.",
+      "En 2046, la banquise a repoussé, les glaciers aussi, et les hirondelles sont revenues. Pour la première fois depuis mon arrivée, j'ai souri.",
     ],
   },
 ];

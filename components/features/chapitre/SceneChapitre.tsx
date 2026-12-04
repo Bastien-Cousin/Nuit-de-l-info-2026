@@ -11,6 +11,7 @@ import DecorMotsDePasse from "./decors/3-mots-de-passe/DecorMotsDePasse";
 import DecorTravailEcole from "./decors/4-metiers-ecole/DecorTravailEcole";
 import DecorTeleportation from "./decors/5-teleportation/DecorTeleportation";
 import DecorRechauffement from "./decors/6-rechauffement/DecorRechauffement";
+import DecorClimatGueri from "./decors/7-climat-gueri/DecorClimatGueri";
 import Dialogue from "./Dialogue";
 
 // Un décor par chapitre, choisi grâce au champ "decor" de lib/chapitres.ts
@@ -22,6 +23,7 @@ const DECORS = {
   "metiers-ia": DecorTravailEcole,
   teleportation: DecorTeleportation,
   rechauffement: DecorRechauffement,
+  "climat-gueri": DecorClimatGueri,
 };
 
 type SceneChapitreProps = {

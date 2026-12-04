@@ -14,7 +14,15 @@ type DialogueProps = {
 };
 
 // Vitesse de frappe selon l'émotion du rescapé (en ms par lettre)
-const VITESSE: Record<Emotion, number> = { calme: 34, effraye: 18, amuse: 24, surpris: 28, choque: 30, impressionne: 32 };
+const VITESSE: Record<Emotion, number> = {
+  calme: 34,
+  effraye: 18,
+  amuse: 24,
+  surpris: 28,
+  choque: 30,
+  impressionne: 32,
+  soulage: 30,
+};
 
 // Coins façon viseur, comme sur les boutons du menu
 const COINS = [

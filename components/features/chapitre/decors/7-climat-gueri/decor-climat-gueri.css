@@ -1,0 +1,918 @@
+/* Décor du chapitre 7 (DecorClimatGueri.tsx) : la France guérit, grâce aux IA qui se réparent elles-mêmes.
+   Toutes les classes commencent par rv- (renouveau) pour éviter les conflits.
+   Le décor suit le récit grâce aux attributs posés sur .rv-decor :
+   data-diagnostic (étape 1), data-energie (dès l'étape 2), data-foret (dès 3), data-gueri (étape 4). */
+
+.rv-decor {
+  --px: 0;
+  --py: 0;
+  --ia: 110, 230, 215;
+  --rouge: 240, 90, 70;
+  --vert: 60, 220, 120;
+}
+
+/* Chaque couche bouge selon la souris et sa profondeur (--p) */
+.rv-couche {
+  position: absolute;
+  inset: -30px;
+  transform: translate3d(calc(var(--px) * var(--p) * -1), calc(var(--py) * var(--p) * -1), 0);
+  transition: transform 0.6s ease-out;
+}
+
+/* ---------- Le ciel ---------- */
+
+/* Encore la fournaise de 2037 */
+.rv-ciel {
+  background: linear-gradient(#2a1414, #6e2a1c 30%, #c2552a 47%, #3a2418 60%);
+}
+
+/* L'aube : le ciel se nettoie */
+.rv-ciel-clair,
+.rv-ciel-matin {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.rv-ciel-clair {
+  background: linear-gradient(#0f2238, #24506e 30%, #d29a72 47%, #2c2a26 60%);
+}
+
+/* Le matin clair de 2046 */
+.rv-ciel-matin {
+  background: linear-gradient(#1d4f7a, #4c8fb8 30%, #c9e2d6 47%, #33362e 60%);
+}
+
+.rv-decor[data-energie="true"] .rv-ciel-clair,
+.rv-decor[data-gueri="true"] .rv-ciel-matin {
+  opacity: 1;
+}
+
+.rv-soleil {
+  position: absolute;
+  left: calc(30px + 62vw);
+  top: calc(30px + 15vh);
+  width: 13vh;
+  height: 13vh;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff1c4, #ffc25e 45%, #ff8a3a 70%);
+  box-shadow: 0 0 60px 18px rgba(255, 170, 80, 0.4);
+  scale: 1.35;
+  filter: saturate(1.4) hue-rotate(-14deg) blur(1px);
+  transition:
+    scale 2s ease,
+    filter 2s ease,
+    translate 2.4s ease,
+    box-shadow 2s ease;
+}
+
+.rv-decor[data-energie="true"] .rv-soleil {
+  scale: 1;
+  filter: none;
+}
+
+.rv-decor[data-gueri="true"] .rv-soleil {
+  translate: 0 -5vh;
+  box-shadow: 0 0 70px 24px rgba(255, 236, 170, 0.45);
+}
+
+.rv-nuage {
+  position: absolute;
+  width: 13vw;
+  height: 2.4vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.55), transparent 70%);
+  filter: blur(2px);
+  opacity: 0;
+  animation: rv-derive 60s ease-in-out infinite alternate;
+  transition: opacity 2s;
+}
+
+.rv-decor[data-gueri="true"] .rv-nuage {
+  opacity: 0.8;
+}
+
+/* Brume de chaleur sur l'horizon, qui disparaît */
+.rv-brume {
+  position: absolute;
+  inset: 25% 0 35%;
+  background: radial-gradient(ellipse 70% 60% at 55% 70%, rgba(255, 140, 70, 0.35), transparent 70%);
+  transition: opacity 2s;
+}
+
+.rv-decor[data-energie="true"] .rv-brume {
+  opacity: 0;
+}
+
+/* Le réseau des IA : des nœuds reliés qui pensent au-dessus du paysage */
+.rv-reseau {
+  position: absolute;
+  z-index: 1;
+  left: 36%;
+  top: 4%;
+  width: 34%;
+  height: 22%;
+  overflow: visible;
+}
+
+.rv-lien {
+  stroke: rgba(var(--ia), 0.28);
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 6 6;
+  animation: rv-flux 3s linear infinite;
+  transition:
+    stroke 0.8s,
+    opacity 0.8s;
+}
+
+/* Le diagnostic : le réseau s'allume et sonde ses propres serveurs */
+.rv-decor[data-diagnostic="true"] .rv-lien {
+  stroke: rgba(var(--ia), 0.85);
+  animation-duration: 0.9s;
+}
+
+.rv-sonde {
+  opacity: 0;
+}
+
+.rv-decor[data-diagnostic="true"] .rv-sonde {
+  opacity: 1;
+  stroke: rgba(var(--rouge), 0.9);
+}
+
+.rv-noeud {
+  position: absolute;
+  z-index: 1;
+  width: 0.7vw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: rgb(var(--ia));
+  box-shadow: 0 0 10px rgba(var(--ia), 0.8);
+  opacity: 0.5;
+  animation: rv-pulse 3s ease-in-out infinite;
+  transition: opacity 0.8s;
+}
+
+.rv-decor[data-diagnostic="true"] .rv-noeud {
+  opacity: 1;
+  animation-duration: 0.9s;
+}
+
+/* Les hirondelles, de retour en 2046 */
+.rv-hirondelles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.5s;
+}
+
+.rv-decor[data-gueri="true"] .rv-hirondelles {
+  opacity: 1;
+}
+
+.rv-hirondelle {
+  position: absolute;
+  left: -5vw;
+  width: 2vw;
+  height: 0.9vw;
+  scale: var(--t, 1);
+  animation: rv-vol 15s linear infinite;
+}
+
+.rv-hirondelle::before,
+.rv-hirondelle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 55%;
+  height: 100%;
+  border-top: 0.22vw solid #1b2230;
+  border-radius: 60% 60% 0 0;
+  animation: rv-aile 0.5s ease-in-out infinite alternate;
+}
+
+.rv-hirondelle::before {
+  left: 0;
+  transform-origin: 100% 0;
+}
+
+.rv-hirondelle::after {
+  right: 0;
+  transform-origin: 0 0;
+  animation-direction: alternate-reverse;
+}
+
+/* ---------- Les montagnes ---------- */
+
+.rv-montagnes {
+  position: absolute;
+  left: calc(30px + 18vw);
+  top: calc(30px + 26vh);
+  width: 82vw;
+  height: 22vh;
+}
+
+.rv-roche {
+  fill: #3a3640;
+  transition: fill 2s;
+}
+
+.rv-decor[data-energie="true"] .rv-roche {
+  fill: #34404e;
+}
+
+/* Les glaciers repoussent depuis le sommet */
+.rv-glacier {
+  fill: #eef4f6;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  scale: 0.12;
+  opacity: 0.6;
+  transition:
+    scale 2.2s cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 2.2s;
+}
+
+.rv-decor[data-foret="true"] .rv-glacier {
+  scale: 0.5;
+  opacity: 0.85;
+}
+
+.rv-decor[data-gueri="true"] .rv-glacier {
+  scale: 1;
+  opacity: 1;
+}
+
+/* ---------- La mer, les serveurs et les éoliennes ---------- */
+
+.rv-mer {
+  position: absolute;
+  left: calc(30px + 40vw);
+  right: 0;
+  top: calc(30px + 46vh);
+  height: 8vh;
+  background: linear-gradient(#55615a, #2c332f);
+}
+
+/* Reflets : de fines lignes claires à la surface */
+.rv-mer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(transparent 0 1.2vh, rgba(255, 255, 255, 0.09) 1.2vh 1.35vh);
+}
+
+/* L'eau redevient claire */
+.rv-mer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#3a8db4, #1b4f6e);
+  opacity: 0;
+  mix-blend-mode: normal;
+  transition: opacity 2s;
+}
+
+.rv-decor[data-energie="true"] .rv-mer::after {
+  opacity: 0.85;
+}
+
+.rv-serveur {
+  position: absolute;
+  bottom: calc(30px + 54vh);
+  width: 6vw;
+  height: 5.5vh;
+  border-radius: 2px;
+  background: linear-gradient(#26232a, #18161b);
+  box-shadow: inset 0 2px 0 #36323c;
+  transition: box-shadow 0.6s;
+}
+
+.rv-leds {
+  position: absolute;
+  inset: 28% 8% 18%;
+  background: radial-gradient(circle, rgba(120, 230, 255, 0.85) 0 1.5px, transparent 2px) 0 0 / 10px 9px;
+  opacity: 0.7;
+  animation: rv-clignote 1.2s steps(2, end) infinite;
+}
+
+/* Panaches de chaleur (avant la réparation) */
+.rv-panache {
+  position: absolute;
+  bottom: calc(100% + 0.5vh);
+  width: 2.8vh;
+  height: 2.8vh;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 120, 60, 0.55), transparent 70%);
+  filter: blur(3px);
+  animation: rv-panache 3.2s ease-out infinite;
+  transition: opacity 1s;
+}
+
+.rv-decor[data-energie="true"] .rv-panache {
+  opacity: 0;
+}
+
+/* Diagnostic : les serveurs sont désignés coupables */
+.rv-alerte {
+  position: absolute;
+  left: 50%;
+  top: -4.6vh;
+  width: 2.6vh;
+  height: 2.6vh;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: rgb(var(--rouge));
+  font: 700 1.8vh/2.6vh var(--font-geist-mono), monospace;
+  text-align: center;
+  color: #fff;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.4s,
+    scale 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.rv-decor[data-diagnostic="true"] .rv-alerte {
+  opacity: 1;
+  scale: 1;
+  animation: rv-pulse 0.9s ease-in-out infinite;
+}
+
+.rv-decor[data-diagnostic="true"] .rv-serveur {
+  box-shadow:
+    inset 0 2px 0 #36323c,
+    0 0 0 2px rgba(var(--rouge), 0.85),
+    0 0 18px rgba(var(--rouge), 0.5);
+}
+
+/* Réparés : panneaux solaires sur le toit… */
+.rv-solaire {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 100%;
+  height: 1vh;
+  background: repeating-linear-gradient(90deg, #2f5f9e 0 0.9vw, #9fb3c6 0.9vw 1vw);
+  transform: skewX(-25deg) scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) 0.4s;
+}
+
+.rv-decor[data-energie="true"] .rv-solaire {
+  transform: skewX(-25deg) scaleY(1);
+}
+
+/* … et un tuyau d'eau de mer qui les refroidit */
+.rv-tuyau {
+  position: absolute;
+  left: 44%;
+  top: 100%;
+  width: 0.5vw;
+  height: 4.5vh;
+  background: repeating-linear-gradient(#9fe3ff 0 0.6vh, #3a9cc9 0.6vh 1.2vh);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.8s ease 0.8s;
+}
+
+.rv-decor[data-energie="true"] .rv-tuyau {
+  transform: scaleY(1);
+  animation: rv-eau 0.8s linear infinite;
+}
+
+.rv-eolienne {
+  position: absolute;
+  bottom: calc(30px + 48vh);
+  width: 0.3vw;
+  background: #e6ecef;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 1s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.rv-decor[data-energie="true"] .rv-eolienne {
+  transform: scaleY(1);
+}
+
+/* Trois pales et le moyeu */
+.rv-rotor {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 8vh;
+  height: 8vh;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: conic-gradient(
+    #f2f6f8 0 5deg,
+    transparent 5deg 120deg,
+    #f2f6f8 120deg 125deg,
+    transparent 125deg 240deg,
+    #f2f6f8 240deg 245deg,
+    transparent 245deg
+  );
+  mask: radial-gradient(circle, #000 0 70%, transparent 71%);
+  animation: rv-tourne 3.5s linear infinite;
+}
+
+.rv-rotor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.9vh;
+  height: 0.9vh;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #f2f6f8;
+}
+
+/* ---------- La ville et la pharmacie ---------- */
+
+.rv-ville {
+  position: absolute;
+  left: 0;
+  width: calc(30px + 40vw);
+  bottom: calc(30px + 46vh);
+  height: 14vh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.rv-toit {
+  position: relative;
+  flex-shrink: 0;
+  background: linear-gradient(#17121a 22%, #120e10 22%);
+  clip-path: polygon(0 100%, 0 22%, 12% 0, 88% 0, 100% 22%, 100% 100%);
+}
+
+/* Toits végétalisés quand les forêts reviennent */
+.rv-toit::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24%;
+  background: linear-gradient(#5d8a3e, #3c6a2e);
+  opacity: 0;
+  transition: opacity 1.4s;
+}
+
+.rv-decor[data-foret="true"] .rv-toit::before {
+  opacity: 1;
+}
+
+.rv-fenetre {
+  position: absolute;
+  top: 45%;
+  width: 16%;
+  height: 18%;
+  background: rgba(255, 196, 110, 0.75);
+}
+
+.rv-pharmacie {
+  position: absolute;
+  left: calc(30px + 33vw);
+  top: calc(30px + 37vh);
+  width: 6.5vh;
+  height: 6.5vh;
+}
+
+.rv-pharmacie::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0.5vh;
+  height: 6vh;
+  margin-left: -0.25vh;
+  background: #2b2528;
+}
+
+.rv-croix {
+  --c: var(--rouge);
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(var(--c)), rgb(var(--c))) center / 36% 100% no-repeat,
+    linear-gradient(rgb(var(--c)), rgb(var(--c))) center / 100% 36% no-repeat;
+  filter: drop-shadow(0 0 8px rgba(var(--c), 0.8));
+}
+
+.rv-decor[data-energie="true"] .rv-croix {
+  --c: 255, 170, 60;
+}
+
+.rv-decor[data-foret="true"] .rv-croix {
+  --c: var(--vert);
+}
+
+.rv-degres {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.9vh;
+  font-weight: 700;
+  color: #170606;
+  animation: rv-affiche 0.5s ease-out both;
+}
+
+/* ---------- Les collines, les arbres et les tours à CO₂ ---------- */
+
+.rv-colline {
+  position: absolute;
+  left: calc(30px + 38vw);
+  width: 36vw;
+  top: calc(30px + 51vh);
+  height: 6vh;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: #4a3826;
+  transition: background 2s;
+}
+
+.rv-decor[data-foret="true"] .rv-colline {
+  background: #2f5226;
+}
+
+.rv-arbre {
+  position: absolute;
+  bottom: 55%;
+  width: 1.2vw;
+  height: 3.4vh;
+  background: linear-gradient(#5f9a45, #2d5a27);
+  clip-path: polygon(50% 0, 100% 78%, 58% 78%, 58% 100%, 42% 100%, 42% 78%, 0 78%);
+  filter: hue-rotate(var(--teinte, 0deg));
+  transform-origin: 50% 100%;
+  scale: 0;
+  transition: scale 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.rv-decor[data-foret="true"] .rv-arbre {
+  scale: var(--taille, 1);
+}
+
+.rv-capteur {
+  position: absolute;
+  left: calc(30px + 40.6vw);
+  bottom: calc(30px + 46vh);
+  width: 2.2vw;
+  height: 12vh;
+  border-radius: 0.6vw 0.6vw 0 0;
+  background:
+    repeating-linear-gradient(transparent 0 1vh, rgba(0, 0, 0, 0.18) 1vh 1.2vh),
+    linear-gradient(90deg, #9aa7ab, #d5dee0 45%, #8a979b);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 1s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.rv-decor[data-foret="true"] .rv-capteur {
+  transform: scaleY(1);
+}
+
+.rv-helice {
+  position: absolute;
+  left: 50%;
+  top: -0.4vh;
+  width: 2.8vw;
+  height: 1vh;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: repeating-linear-gradient(90deg, #2b3134 0 0.2vw, #697478 0.2vw 0.5vw);
+  animation: rv-helice 0.4s linear infinite;
+}
+
+/* Particules de CO₂ aspirées vers le haut de la tour */
+.rv-co2 {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0.45vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #5a5550;
+  opacity: 0;
+}
+
+.rv-decor[data-foret="true"] .rv-co2 {
+  animation: rv-aspire 4s ease-in infinite;
+}
+
+/* Le CO₂ ressort en pierres, au pied de la tour */
+.rv-pierres {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: 2.6vw;
+  height: 1.8vh;
+  background:
+    radial-gradient(circle at 25% 75%, #8d8a84 0 0.45vw, transparent 0.5vw),
+    radial-gradient(circle at 55% 70%, #a29f98 0 0.5vw, transparent 0.55vw),
+    radial-gradient(circle at 80% 80%, #7c7974 0 0.4vw, transparent 0.45vw),
+    radial-gradient(circle at 45% 30%, #96938c 0 0.4vw, transparent 0.45vw);
+  transform-origin: 0 100%;
+  scale: 0;
+  transition: scale 1.2s ease 1.4s;
+}
+
+.rv-decor[data-foret="true"] .rv-pierres {
+  scale: 1;
+}
+
+/* ---------- Premier plan ---------- */
+
+/* Terre sèche et craquelée… */
+.rv-sol {
+  position: absolute;
+  inset: calc(30px + 54vh) 0 0 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 30 L25 26 L40 38 L70 30 L90 40 L120 32 M40 38 L44 60 M70 30 L66 0 M90 40 L100 60' fill='none' stroke='rgba(0,0,0,0.45)' stroke-width='1.5'/%3E%3C/svg%3E"),
+    linear-gradient(#3a2618, #22170f);
+}
+
+/* … que l'herbe recouvre */
+.rv-herbe {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 1.2vw 1.4vh at 50% 100%, #4f8a3a 60%, transparent 62%) 0 0 / 1.6vw 1.4vh repeat-x,
+    linear-gradient(#3f7a32 0 1vh, #2b5427 30%, #1b2d17);
+  background-position: 0 -0.7vh, 0 0;
+  opacity: 0;
+  transition: opacity 1.8s;
+}
+
+.rv-decor[data-foret="true"] .rv-herbe {
+  opacity: 1;
+}
+
+.rv-fleur {
+  position: absolute;
+  width: 0.55vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+  scale: 0;
+  transition: scale 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.rv-decor[data-gueri="true"] .rv-fleur {
+  scale: 1;
+}
+
+/* L'arbre du chapitre 6, qui retrouve ses feuilles */
+.rv-arbre-seul {
+  position: absolute;
+  left: calc(30px + 6vw);
+  top: calc(30px + 40vh);
+  width: 11vw;
+  height: 19vh;
+}
+
+.rv-tronc {
+  position: absolute;
+  left: 47%;
+  bottom: 0;
+  width: 6%;
+  height: 58%;
+  border-radius: 2px;
+  background: #2a1d14;
+}
+
+.rv-tronc::before,
+.rv-tronc::after {
+  content: "";
+  position: absolute;
+  bottom: 60%;
+  left: 30%;
+  width: 40%;
+  height: 70%;
+  border-radius: 2px;
+  background: #2a1d14;
+  transform-origin: 50% 100%;
+  rotate: -35deg;
+}
+
+.rv-tronc::after {
+  rotate: 40deg;
+}
+
+.rv-feuille {
+  position: absolute;
+  width: 1.2vw;
+  height: 0.85vw;
+  margin: -0.42vw 0 0 -0.6vw;
+  border-radius: 50% 0;
+  background: #5c9a42;
+  scale: 0;
+  transition: scale 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.rv-decor[data-foret="true"] .rv-feuille-tot,
+.rv-decor[data-gueri="true"] .rv-feuille {
+  scale: 1;
+}
+
+/* Fiches scotchées, une par étape (allure dans fiche-note.css) */
+.rv-fiche {
+  --incline: 2deg;
+  left: calc(30px + 50vw);
+  top: calc(30px + 17vh);
+  width: 16vw;
+  white-space: normal;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+
+.rv-fiche.rv-actif {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.5s;
+}
+
+/* Air qui ondule tant qu'il fait chaud */
+.rv-chaleur {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 38%, rgba(255, 120, 60, 0.12) 52%, transparent 70%);
+  animation: rv-ondule 3s ease-in-out infinite;
+  transition: opacity 2s;
+}
+
+.rv-decor[data-energie="true"] .rv-chaleur {
+  opacity: 0;
+}
+
+.rv-vignette {
+  background:
+    radial-gradient(ellipse 80% 75% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.5)),
+    linear-gradient(transparent 62%, rgba(0, 0, 0, 0.55));
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes rv-derive {
+  to {
+    translate: 8vw 0;
+  }
+}
+
+@keyframes rv-flux {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes rv-pulse {
+  50% {
+    filter: brightness(1.5);
+    scale: 1.2;
+  }
+}
+
+@keyframes rv-vol {
+  0% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 55vw 3vh;
+  }
+  100% {
+    translate: 110vw -1vh;
+  }
+}
+
+@keyframes rv-aile {
+  from {
+    rotate: -12deg;
+  }
+  to {
+    rotate: 14deg;
+  }
+}
+
+@keyframes rv-clignote {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes rv-panache {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.6;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -6vh;
+    scale: 1.8;
+  }
+}
+
+@keyframes rv-eau {
+  to {
+    background-position-y: 1.2vh;
+  }
+}
+
+@keyframes rv-tourne {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes rv-affiche {
+  from {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+
+@keyframes rv-helice {
+  50% {
+    background-position-x: 0.3vw;
+  }
+}
+
+@keyframes rv-aspire {
+  0% {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    translate: -50% 0;
+  }
+}
+
+@keyframes rv-ondule {
+  50% {
+    opacity: 0.4;
+    translate: 0 -0.6vh;
+  }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 767px) {
+  .rv-pharmacie {
+    left: calc(30px + 8vw);
+    top: calc(30px + 40vh);
+    width: 6vh;
+    height: 6vh;
+  }
+
+  .rv-arbre-seul {
+    display: none;
+  }
+
+  /* Le soleil passe sous le titre pour ne pas gêner sa lecture */
+  .rv-soleil {
+    left: calc(30px + 40vw);
+    top: calc(30px + 29vh);
+    width: 10vh;
+    height: 10vh;
+  }
+
+  .rv-reseau,
+  .rv-noeud {
+    display: none;
+  }
+
+  /* La fiche passe à droite de la pharmacie, au-dessus de la boîte de dialogue */
+  .rv-fiche {
+    left: auto;
+    right: calc(30px + 5vw);
+    top: calc(30px + 37vh);
+    width: 52vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-decor *,
+  .rv-decor *::before,
+  .rv-decor *::after {
+    animation: none !important;
+  }
+}
