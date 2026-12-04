@@ -87,7 +87,7 @@ La coupure de réseau n'est donc pas un accident à subir : elle **fait partie d
 | 🚆 Embarquement           | Annonce en gare, départ de Coquelles, compteur des 35 minutes de traversée                                      |
 | 🌑 Passage dans le tunnel | Le site passe en **mode sombre**, l'indicateur passe à **« Hors ligne »**, le rescapé se met à chuchoter        |
 | 🌊 Remous sous la Manche  | **L'écran tremble** : le wagon, les vagues et le ferry en surface tanguent, plus ou moins fort selon les remous |
-| 🎲 Pause en famille       | Le train s'arrête et un écran propose une activité hors connexion                                               |
+| 🎲 Pause en famille       | Le train s'arrête et propose **le vestiaire de Pingu**, un jeu de paires bilingue qui marche hors connexion     |
 | 🇬🇧 Contrôle britannique   | **L'interface passe en anglais**, avec les sous-titres en français                                              |
 | 🇫🇷 Retour côté français   | **L'interface repasse en français**, le réseau revient… et le carnet de confidences est tamponné « supprimé »   |
 
@@ -134,9 +134,35 @@ Selon les essais, toutes les pages restent **sous 160 Mo**, loin de la limite de
 
 ### KPS × ESIEA : « Le pingouin prend la page »
 
-Un mini-jeu avec **Pingu**, la mascotte de KPS, qui détourne les éléments HTML de la page pour en faire du gameplay. Il est prévu pour l'écran « Pause en famille » de la traversée, où il servirait aussi d'activité hors connexion pour le défi Getlink.
+**Le vestiaire de Pingu** est un jeu de paires avec Pingu, la mascotte de KPS. Avant de partir sur la banquise, Pingu a perdu ses affaires : sardine, écharpe, longue-vue, bouée, gants, botte, sac à dos et lunettes de ski. Le joueur ouvre les casiers deux par deux pour retrouver les 8 paires.
 
-> Le mini-jeu n'est pas encore branché : le bouton « Jouer » de la pause en famille ne lance rien pour l'instant.
+**Où le trouver** : dans le chapitre train, quand la navette s'arrête au milieu du tunnel. L'écran « Pause en famille » propose de jouer, et le jeu s'ouvre par-dessus le récit. Il sert donc aussi d'activité hors connexion pour le défi Getlink.
+
+**Les éléments HTML détournés en jeu**
+
+| Élément HTML    | Son rôle dans le jeu                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `<dialog>`      | Le vestiaire : une vraie fenêtre modale, ouverte avec `showModal()` et refermée par un formulaire `method="dialog"` |
+| `<details>`     | Chaque casier : la porte s'ouvre et se referme grâce au comportement natif de l'élément                             |
+| `<summary>`     | La porte du casier, avec son numéro : c'est elle qu'on clique                                                       |
+| `<output>`      | Le tableau des scores : paires trouvées et messages du jeu                                                          |
+| `<ul>` / `<li>` | La rangée de casiers                                                                                                |
+| `::backdrop`    | La pénombre du tunnel derrière la fenêtre de jeu                                                                    |
+
+**Comment ça marche**
+
+- Le jeu n'utilise pas de canvas : ses règles tiennent dans un petit fichier en **JavaScript pur** (`jeu-pingu.js`), qui écoute les événements natifs `toggle` des casiers.
+- On ne peut pas ouvrir de troisième casier tant que deux sont ouverts.
+- Si les deux objets sont différents, les casiers se referment tout seuls au bout d'une seconde. Si c'est une paire, ils restent ouverts et sont verrouillés.
+- Le bouton _Rejouer_ remélange les objets dans les casiers.
+- **Le jeu suit la traversée** : il est en français ou en anglais selon la langue du moment, noms des objets compris.
+- **Sans réseau** : le jeu ne fait aucune requête. Même le logo KPS s'efface proprement s'il ne peut pas être chargé.
+
+**Accessibilité**
+
+- Le jeu se joue entièrement **au clavier** : Tab pour passer d'un casier à l'autre, Entrée ou Espace pour l'ouvrir, Échap pour revenir au récit.
+- Les lecteurs d'écran annoncent chaque casier par son numéro, puis l'objet trouvé, les paires et la victoire, grâce à `<output>`.
+- Les touches du jeu ne font pas avancer le récit en arrière-plan.
 
 ---
 
@@ -229,6 +255,7 @@ components/
       SceneChapitre.tsx     Relie la réplique en cours au décor
       decors/               Un dossier par chapitre : le décor et son CSS
     traversee/              Le train, le panneau de gare, la scène de la traversée
+      JeuPingu.tsx          Le vestiaire de Pingu (règles dans jeu-pingu.js)
     options/                Les réglages et leur aperçu
   layouts/                  En-tête, pied de page, application des options
   ui/                       Composants partagés (photo scotchée)
@@ -268,7 +295,6 @@ Chaque décor reçoit le numéro de la réplique en cours. Pour faire réagir un
 ## Limites connues
 
 - **Pas encore de service worker** : le récit continue sans réseau une fois la page ouverte, mais il faut être en ligne pour ouvrir une page qu'on n'a pas encore chargée.
-- **Mini-jeu Pingu** : pas encore branché (voir le défi KPS × ESIEA).
 - **Images** : en hors ligne complet, une photo jamais affichée auparavant peut manquer ; le récit, lui, reste lisible.
 
 ---
