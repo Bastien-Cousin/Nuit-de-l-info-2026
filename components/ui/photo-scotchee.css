@@ -1,0 +1,77 @@
+/* Photo accrochée en marge avec un bout de scotch (PhotoScotchee.tsx).
+   Bord blanc façon tirage photo, légende manuscrite, scotch en haut. */
+
+.photo-scotchee {
+  position: absolute;
+  z-index: 0;
+  display: none;
+  width: min(14vw, 220px);
+  padding: 9px 9px 0;
+  background: #f6efdf;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.08),
+    0 14px 28px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+/* Accrochée dans la marge, juste à côté du texte */
+.photo-scotchee-gauche {
+  right: calc(100% + 2.5vw);
+}
+
+.photo-scotchee-droite {
+  left: calc(100% + 2.5vw);
+}
+
+/* Le bout de scotch qui tient la photo */
+.photo-scotchee::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -11px;
+  width: 84px;
+  height: 24px;
+  translate: -50% 0;
+  rotate: 5deg;
+  background: rgba(236, 226, 196, 0.72);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.photo-scotchee-droite::before {
+  rotate: -6deg;
+}
+
+.photo-scotchee-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: sepia(0.15) contrast(1.02);
+}
+
+.photo-scotchee-legende {
+  padding: 6px 2px 8px;
+  font-family: var(--font-ecriture), cursive;
+  font-size: 17px;
+  line-height: 1.2;
+  text-align: center;
+  color: #2b2520;
+}
+
+/* Titre en grand, au tampon, comme sur l'affiche du chapitre 0 */
+.photo-scotchee-titre {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-special-elite), monospace;
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9a3a26;
+}
+
+/* Seulement quand il y a assez de place à côté du texte */
+@media (min-width: 1200px) {
+  .photo-scotchee {
+    display: block;
+  }
+}
