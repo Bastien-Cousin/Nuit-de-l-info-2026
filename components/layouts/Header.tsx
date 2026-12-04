@@ -49,13 +49,21 @@ export default function Header() {
 
   return (
     <header className="pointer-events-none absolute inset-y-0 left-0 z-20 flex w-[min(30vw,520px)] min-w-[min(300px,88vw)] flex-col pt-[clamp(20px,4vh,44px)] pb-[calc(56px+3vh)] pl-[max(5vw,20px)]">
-      {/* Titre du jeu en haut à gauche, avec une accroche pour teaser l'histoire */}
-      <div className="ml-[8vw] whitespace-nowrap max-sm:ml-[4vw]">
-        <p className="font-titre text-[clamp(30px,4.3vw,72px)] leading-none text-foreground uppercase [text-shadow:0_0_28px_var(--halo)]">
-          Rescapé de <span className="text-accent">2046</span>
-        </p>
-        <p className="mt-3 flex items-center gap-3 text-[clamp(11px,0.95vw,14px)] tracking-[0.28em] text-foreground/65 uppercase max-sm:max-w-[80vw] max-sm:items-start max-sm:whitespace-normal max-sm:tracking-[0.2em]">
+      {/* Titre du jeu en haut à gauche, façon couverture de carnet :
+          une petite mention au-dessus, « Rescapé » en grand, et 2046 tamponné à l'encre laiton */}
+      <div className="whitespace-nowrap">
+        <p className="flex items-center gap-3 text-[clamp(10px,0.85vw,13px)] tracking-[0.32em] text-accent uppercase">
           <span aria-hidden="true" className="h-px w-8 bg-accent" />
+          Journal de bord · 2026 → 2046
+        </p>
+        <p className="mt-[clamp(8px,1.4vh,16px)] font-titre leading-[0.9] text-foreground uppercase [text-shadow:0_0_32px_var(--halo)]">
+          <span className="block text-[clamp(46px,6.4vw,108px)] tracking-[0.02em]">Rescapé</span>
+          <span className="mt-[clamp(4px,0.8vh,10px)] flex items-center gap-[0.45em] text-[clamp(26px,3.1vw,52px)]">
+            <span className="text-foreground/70">de</span>
+            <span className="titre-tampon">2046</span>
+          </span>
+        </p>
+        <p className="mt-[clamp(14px,2.4vh,26px)] max-w-[34ch] border-l-2 border-accent/60 pl-3 text-[clamp(11px,0.95vw,14px)] leading-relaxed tracking-[0.2em] whitespace-normal text-foreground/65 uppercase">
           Vingt ans d&apos;avenir. Une seule mémoire qui s&apos;efface.
         </p>
       </div>

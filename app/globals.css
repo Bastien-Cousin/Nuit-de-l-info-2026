@@ -87,6 +87,28 @@
   animation: lueur-derive-3 41s ease-in-out infinite alternate;
 }
 
+/* « 2046 » du titre, à l'encre laiton, penché : il s'imprime une fois au chargement */
+.titre-tampon {
+  display: inline-block;
+  font-size: 1.35em;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 22px var(--halo);
+  rotate: -4deg;
+  animation: titre-tampon 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.4s both;
+}
+
+@keyframes titre-tampon {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
 /* Texture du fond : un quadrillage discret, comme une page de cahier, qui s'efface dans les coins */
 .quadrillage {
   background-image:
@@ -145,7 +167,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .buste,
-  .lueur {
+  .lueur,
+  .titre-tampon {
     animation: none;
   }
 }
