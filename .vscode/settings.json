@@ -1,0 +1,7 @@
+{
+  // Tailwind v4 ajoute ses propres règles CSS (@theme, @apply…) que le correcteur CSS de base ne connaît pas
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "css.lint.unknownAtRules": "ignore"
+}
