@@ -1,4 +1,4 @@
-# Rescapé de 2046
+# Rescapé de 2046 - Nuit de l'Info 2026
 
 > **Ce que l'IA fera de nous, je l'ai vu…**
 
