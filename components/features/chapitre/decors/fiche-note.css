@@ -1,0 +1,65 @@
+/* Fiche de notes scotchée, partagée par tous les décors.
+   Elle met en valeur les infos écrites des illustrations, comme dans un carnet de bord :
+   papier ligné, marge rouge, écriture à la main et un bout de scotch en haut.
+   Chaque décor garde sa propre classe pour la position et l'apparition ;
+   la fiche ne s'occupe que de l'allure. Inclinaison réglable avec --incline. */
+
+.fiche {
+  --ligne: 1.45em;
+  position: absolute;
+  padding: 0.9em 1em 0.55em 1.7em;
+  background:
+    linear-gradient(
+      to right,
+      transparent 1.15em,
+      rgba(200, 70, 60, 0.45) 1.15em,
+      rgba(200, 70, 60, 0.45) calc(1.15em + 1px),
+      transparent calc(1.15em + 1px)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--ligne) - 1px),
+      rgba(70, 120, 170, 0.28) calc(var(--ligne) - 1px) var(--ligne)
+    ),
+    #f6efdf;
+  background-position: 0 0.9em;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.08),
+    0 10px 22px rgba(0, 0, 0, 0.5);
+  rotate: var(--incline, -2deg);
+  font-family: var(--font-ecriture), cursive;
+  font-size: clamp(16px, 1.45vw, 24px);
+  line-height: var(--ligne);
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+  text-shadow: none;
+  color: #2b2520;
+}
+
+/* Le bout de scotch qui tient la fiche */
+.fiche::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.7em;
+  width: 4.6em;
+  height: 1.35em;
+  translate: -50% 0;
+  rotate: 4deg;
+  background: rgba(236, 226, 196, 0.72);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Première ligne de la fiche : le titre, à l'encre rouge */
+.fiche-titre {
+  font-weight: 700;
+  color: #9a3a26;
+}
+
+@media (max-width: 767px) {
+  .fiche {
+    font-size: 15px;
+    white-space: normal;
+  }
+}
