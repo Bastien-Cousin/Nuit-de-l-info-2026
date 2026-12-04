@@ -1,0 +1,682 @@
+/* Décor du chapitre 3 (DecorMotsDePasse.tsx) : un hall de 2046 gardé par l'IA, sans aucun mot de passe.
+   Toutes les classes commencent par mp- pour éviter les conflits.
+   Le décor suit le récit grâce à l'attribut data-etape (0 à 4) posé sur .mp-decor. */
+
+.mp-decor {
+  --px: 0;
+  --py: 0;
+  --cyan: 95, 212, 232;
+  --vert: 120, 230, 160;
+  --rouge: 235, 90, 80;
+  /* Axe vertical de l'œil et du portique */
+  --cx: calc(50vw + 10vh);
+}
+
+/* Chaque couche bouge selon la souris et sa profondeur (--p) */
+.mp-couche {
+  position: absolute;
+  inset: -30px;
+  transform: translate3d(calc(var(--px) * var(--p) * -1), calc(var(--py) * var(--p) * -1), 0);
+  transition: transform 0.6s ease-out;
+}
+
+/* ---------- Le fond : nuit bleutée, grille hexagonale, données qui montent ---------- */
+
+.mp-fond {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0 L56 16 V48 L28 64 L0 48 V16 Z M28 64 V97' fill='none' stroke='rgba(95,212,232,0.07)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 60% 45% at 58% 30%, rgba(var(--cyan), 0.1), transparent 70%),
+    linear-gradient(#060a10, #0b1219 55%, #1c1916 85%);
+}
+
+.mp-particule {
+  position: absolute;
+  bottom: 0;
+  border-radius: 1px;
+  background: rgba(var(--cyan), 0.7);
+  box-shadow: 0 0 4px rgba(var(--cyan), 0.8);
+  animation: mp-monte linear infinite;
+}
+
+/* ---------- Le réseau des appareils ---------- */
+
+.mp-reseau {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+}
+
+.mp-lien {
+  stroke: rgba(var(--cyan), 0.18);
+  stroke-width: 1.2;
+  transition: stroke 1s ease;
+}
+
+.mp-noeud {
+  fill: rgba(var(--cyan), 0.6);
+  transition: fill 1s ease;
+}
+
+.mp-paquet {
+  fill: rgb(var(--cyan));
+  transition: fill 1s ease;
+}
+
+.mp-cadenas {
+  fill: rgba(230, 221, 208, 0.12);
+  stroke: rgba(230, 221, 208, 0.55);
+  stroke-width: 2;
+  transition: stroke 1s ease;
+}
+
+.mp-anse {
+  fill: none;
+  transform-box: fill-box;
+  transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+/* ---------- L'œil de l'IA ---------- */
+
+.mp-oeil {
+  position: absolute;
+  left: calc(var(--cx) - 10vh);
+  top: 8vh;
+  width: 20vh;
+  height: 20vh;
+}
+
+.mp-anneau {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(var(--cyan), 0.5);
+  animation: mp-tourne 30s linear infinite;
+  transition: border-color 1s ease;
+}
+
+.mp-anneau-2 {
+  inset: -14%;
+  border-style: dotted;
+  border-color: rgba(var(--cyan), 0.3);
+  animation-direction: reverse;
+  animation-duration: 45s;
+}
+
+.mp-iris {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--cyan), 0.15) 30%, rgba(var(--cyan), 0.55) 62%, rgba(var(--cyan), 0.1) 72%);
+  box-shadow:
+    0 0 30px rgba(var(--cyan), 0.35),
+    inset 0 0 12px rgba(var(--cyan), 0.5);
+  transition:
+    background 1s ease,
+    box-shadow 1s ease;
+}
+
+.mp-pupille {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  margin: -17% 0 0 -17%;
+  border-radius: 50%;
+  background: #05080c;
+  box-shadow: 0 0 0 2px rgba(var(--cyan), 0.6);
+  /* L'œil regarde autour de lui */
+  animation: mp-regarde 7s ease-in-out infinite;
+  transition: box-shadow 1s ease;
+}
+
+/* Faisceau de scan qui part de l'œil vers le hall */
+.mp-faisceau {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12vh;
+  height: 24vh;
+  margin-left: -6vh;
+  transform-origin: 50% 0;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  background: linear-gradient(rgba(var(--cyan), 0.4), rgba(var(--cyan), 0.04));
+  opacity: 0;
+  transition:
+    opacity 0.8s ease,
+    height 0.8s ease,
+    rotate 0.8s ease;
+}
+
+/* ---------- Le hall : sol, portique, passants ---------- */
+
+/* Sol en grille qui fuit vers l'horizon */
+.mp-sol {
+  position: absolute;
+  inset: 58vh -20vw 0 -20vw;
+  transform: perspective(40vh) rotateX(60deg);
+  transform-origin: 50% 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(var(--cyan), 0.14) 0 1px, transparent 1px 6vw),
+    repeating-linear-gradient(rgba(var(--cyan), 0.14) 0 1px, transparent 1px 5vh),
+    linear-gradient(#0b1219, #0f0d0b);
+  animation: mp-avance 4s linear infinite;
+  transition: filter 1s ease;
+}
+
+.mp-portique {
+  position: absolute;
+  left: calc(var(--cx) - 6vh);
+  top: 41vh;
+  width: 12vh;
+  height: 17vh;
+  border: 3px solid #2a2f36;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(rgba(var(--cyan), 0.05), transparent);
+}
+
+/* Voyant au-dessus du portique : vert à chaque passage */
+.mp-voyant {
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 30%;
+  height: 4px;
+  margin-left: -15%;
+  border-radius: 2px;
+  background: rgb(var(--vert));
+  box-shadow: 0 0 10px rgb(var(--vert));
+  animation: mp-passage 4s ease-in-out infinite;
+}
+
+/* Barrière, fermée seulement quand l'accès est refusé */
+.mp-barriere {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 55%;
+  height: 4px;
+  background: rgb(var(--rouge));
+  box-shadow: 0 0 12px rgb(var(--rouge));
+  transform: scaleX(0);
+  transition: transform 0.5s ease;
+}
+
+/* Passants (même silhouette que le rescapé, en petit) qui traversent le portique */
+.mp-passant {
+  position: absolute;
+  left: calc(var(--cx) - 1.8vh);
+  top: 46vh;
+  width: 3.6vh;
+  height: 8vh;
+  border-radius: 1.4vh 1.4vh 0 0;
+  background: var(--silhouette);
+  box-shadow: 0 0 0 1px rgba(var(--cyan), 0.25);
+  animation: mp-marche 8s linear infinite;
+}
+
+/* Tête */
+.mp-passant::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.4vh);
+  width: 2.6vh;
+  height: 2.6vh;
+  margin-left: -1.3vh;
+  border-radius: 50%;
+  background: var(--silhouette);
+  box-shadow: 0 0 0 1px rgba(var(--cyan), 0.25);
+}
+
+/* ---------- L'écran qui raconte (à gauche, sous le titre) ---------- */
+
+.mp-ecran {
+  position: absolute;
+  left: calc(30px + 6vw);
+  top: calc(30px + 31vh);
+  width: min(28vw, 380px);
+}
+
+.mp-panneau {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(var(--cyan), 0.35);
+  background: rgba(6, 12, 18, 0.72);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(10px, 0.85vw, 13px);
+  line-height: 1.7;
+  color: rgba(var(--cyan), 0.95);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+
+.mp-panneau.mp-actif {
+  opacity: 1;
+  transform: none;
+}
+
+.mp-entete {
+  margin-bottom: 6px;
+  font-size: 0.85em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Le vieux formulaire de 2026 : gris, un peu daté */
+.mp-formulaire {
+  border-color: rgba(230, 221, 208, 0.3);
+  color: rgba(230, 221, 208, 0.85);
+}
+
+.mp-morceau {
+  transition:
+    transform 0.9s cubic-bezier(0.5, 0, 0.9, 0.5),
+    opacity 0.9s ease;
+  transition-delay: calc(var(--i) * 0.12s);
+}
+
+.mp-champ {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 0;
+  padding: 3px 8px;
+  border: 1px solid rgba(230, 221, 208, 0.25);
+  background: rgba(230, 221, 208, 0.04);
+}
+
+.mp-champ span {
+  color: #f3ead9;
+}
+
+.mp-curseur {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: currentColor;
+  animation: mp-clignote 1s steps(1, end) infinite;
+}
+
+.mp-bouton {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 12px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.mp-introuvable {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 50%;
+  translate: 0 -50%;
+  text-align: center;
+  color: rgb(var(--cyan));
+  text-shadow: 0 0 8px rgba(var(--cyan), 0.7);
+  opacity: 0;
+  transition: opacity 0.8s ease 0.7s;
+}
+
+.mp-bonjour {
+  margin-bottom: 6px;
+  font-size: 1.25em;
+  color: rgb(var(--vert));
+  text-shadow: 0 0 8px rgba(var(--vert), 0.6);
+}
+
+.mp-signature {
+  display: grid;
+  grid-template-columns: 6.5em 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.mp-signature span:last-child {
+  color: rgb(var(--vert));
+}
+
+/* Petite onde qui représente la « signature » de chacun */
+.mp-onde {
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(var(--cyan), 0.8) 0 2px,
+    transparent 2px 4px,
+    rgba(var(--cyan), 0.4) 4px 5px,
+    transparent 5px 8px
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  animation: mp-onde 1.2s linear infinite;
+}
+
+.mp-refuse {
+  border-color: rgba(var(--rouge), 0.6);
+  background: rgba(30, 6, 6, 0.75);
+  color: rgba(255, 190, 180, 0.9);
+}
+
+.mp-refus {
+  font-size: 1.6em;
+  letter-spacing: 0.08em;
+  color: rgb(var(--rouge));
+  text-shadow: 0 0 10px rgba(var(--rouge), 0.8);
+}
+
+.mp-panneau.mp-refuse.mp-actif {
+  animation: mp-secousse 0.5s ease-in-out 2;
+}
+
+/* La vitrine du musée : bois sombre et plaques dorées */
+.mp-vitrine {
+  border-color: rgba(184, 145, 90, 0.6);
+  background: linear-gradient(rgba(184, 145, 90, 0.08), rgba(10, 9, 8, 0.85));
+  color: var(--foreground);
+  font-family: var(--font-special-elite), serif;
+}
+
+.mp-musee {
+  margin-bottom: 8px;
+  font-size: 0.85em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.mp-vitrine li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 0;
+  padding: 2px 8px;
+  border-left: 2px solid rgba(184, 145, 90, 0.4);
+}
+
+.mp-vitrine li span {
+  font-size: 0.8em;
+  opacity: 0.6;
+}
+
+/* Le mot de passe du rescapé, mis en valeur dans la vitrine */
+.mp-vitrine .mp-sien {
+  border-left-color: var(--accent);
+  background: rgba(184, 145, 90, 0.15);
+  color: #f3ead9;
+  animation: mp-honte 2.4s ease-in-out infinite;
+}
+
+/* ---------- Ambiance ---------- */
+
+.mp-teinte {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 60% 40%, rgba(var(--rouge), 0.2), rgba(var(--rouge), 0.06) 70%);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.mp-vignette {
+  background:
+    linear-gradient(to bottom, rgba(20, 18, 16, 0.45), transparent 25%),
+    linear-gradient(to top, rgba(20, 18, 16, 0.85), transparent 40%),
+    radial-gradient(ellipse at 55% 40%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* ---------- Le décor suit le récit ---------- */
+
+/* Étape 1 : le formulaire tombe en morceaux, les cadenas s'ouvrent */
+.mp-decor:not([data-etape="0"]) .mp-anse {
+  transform: translateY(-6px) rotate(-25deg);
+}
+
+/* (reste caché ensuite, pour qu'il ne réapparaisse pas pendant le fondu) */
+.mp-decor:not([data-etape="0"]) .mp-morceau {
+  opacity: 0;
+  transform: translateY(18vh) rotate(var(--r));
+}
+
+.mp-decor:not([data-etape="0"]) .mp-introuvable {
+  opacity: 1;
+}
+
+.mp-decor[data-etape="1"] .mp-cadenas,
+.mp-decor[data-etape="2"] .mp-cadenas {
+  stroke: rgba(var(--vert), 0.8);
+}
+
+/* Étape 2 : l'œil scanne le portique et reconnaît les passants */
+.mp-decor[data-etape="2"] .mp-faisceau {
+  opacity: 1;
+  animation: mp-balaie 4s ease-in-out infinite;
+}
+
+/* Étape 3 : l'œil fixe le rescapé, tout passe au rouge */
+.mp-decor[data-etape="3"] {
+  --cyan: 235, 90, 80;
+}
+
+.mp-decor[data-etape="3"] .mp-faisceau {
+  opacity: 1;
+  height: 42vh;
+  rotate: -62deg;
+}
+
+.mp-decor[data-etape="3"] .mp-pupille {
+  animation: none;
+  transform: translate(45%, 30%) scale(0.7);
+}
+
+.mp-decor[data-etape="3"] .mp-teinte {
+  opacity: 1;
+}
+
+.mp-decor[data-etape="3"] .mp-barriere {
+  transform: scaleX(1);
+}
+
+/* Plus personne ne passe */
+.mp-decor[data-etape="3"] .mp-passant {
+  visibility: hidden;
+}
+
+.mp-decor[data-etape="3"] .mp-voyant {
+  animation: none;
+  background: rgb(var(--rouge));
+  box-shadow: 0 0 10px rgb(var(--rouge));
+}
+
+.mp-decor[data-etape="3"] .mp-cadenas {
+  stroke: rgba(var(--rouge), 0.9);
+}
+
+.mp-decor[data-etape="3"] .mp-anse {
+  transform: none;
+}
+
+/* Étape 4 : retour au calme, l'œil se fait discret */
+.mp-decor[data-etape="4"] .mp-oeil {
+  opacity: 0.5;
+  transition: opacity 1s ease;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes mp-monte {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-105vh);
+    opacity: 0;
+  }
+}
+
+@keyframes mp-tourne {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes mp-regarde {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-45%, 10%);
+  }
+  50% {
+    transform: translate(0, 40%);
+  }
+  75% {
+    transform: translate(45%, 5%);
+  }
+}
+
+@keyframes mp-balaie {
+  0%,
+  100% {
+    rotate: -8deg;
+  }
+  50% {
+    rotate: 8deg;
+  }
+}
+
+@keyframes mp-avance {
+  to {
+    background-position:
+      0 0,
+      0 5vh,
+      0 0;
+  }
+}
+
+@keyframes mp-marche {
+  0% {
+    translate: -16vw 0;
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    translate: 13vw 0;
+    opacity: 0;
+  }
+}
+
+@keyframes mp-passage {
+  0%,
+  25%,
+  75%,
+  100% {
+    opacity: 0.15;
+  }
+  45%,
+  55% {
+    opacity: 1;
+  }
+}
+
+@keyframes mp-clignote {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes mp-onde {
+  to {
+    background-position: 16px 0;
+  }
+}
+
+@keyframes mp-secousse {
+  20% {
+    translate: -6px 0;
+  }
+  40% {
+    translate: 5px 0;
+  }
+  60% {
+    translate: -3px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
+
+@keyframes mp-honte {
+  50% {
+    box-shadow: 0 0 14px rgba(184, 145, 90, 0.45);
+  }
+}
+
+/* Sur mobile : l'écran passe sous le titre, le portique disparaît */
+@media (max-width: 767px) {
+  .mp-decor {
+    --cx: 30vw;
+  }
+
+  .mp-oeil {
+    top: 44vh;
+    width: 14vh;
+    height: 14vh;
+    left: calc(var(--cx) - 7vh);
+  }
+
+  .mp-ecran {
+    left: calc(30px + 6vw);
+    top: calc(30px + 25vh);
+    width: 64vw;
+  }
+
+  .mp-portique,
+  .mp-passant {
+    display: none;
+  }
+
+  .mp-decor[data-etape="3"] .mp-faisceau {
+    height: 16vh;
+    rotate: -70deg;
+  }
+}
+
+/* Pour les visiteurs qui demandent moins d'animations : décor immobile */
+@media (prefers-reduced-motion: reduce) {
+  .mp-decor *,
+  .mp-decor[data-etape] .mp-faisceau,
+  .mp-panneau.mp-refuse.mp-actif {
+    animation: none !important;
+  }
+
+  .mp-paquet,
+  .mp-particule,
+  .mp-passant {
+    display: none;
+  }
+
+  .mp-couche {
+    transform: none;
+  }
+}
