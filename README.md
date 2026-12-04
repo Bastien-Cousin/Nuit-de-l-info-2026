@@ -116,10 +116,21 @@ La coupure de réseau n'est donc pas un accident à subir : elle **fait partie d
 Le défi : que le site utilise **au maximum 300 Mo de mémoire** chez le visiteur. Nos choix pour rester léger :
 
 - **Décors en CSS** : bâtiments, ciels, trains, serveurs, arbres et portails sont dessinés avec du HTML et du CSS, sans images lourdes, sans canvas, sans 3D.
-- **Peu d'images, toutes en WebP** : l'ensemble des images du site pèse moins de **1 Mo**. Elles passent par `next/image`, qui les redimensionne à la taille d'affichage.
+- **Peu d'images, toutes en WebP** : l'ensemble des images du site pèse environ **520 Ko**. Elles passent par `next/image`, qui les redimensionne à la taille d'affichage.
 - **Aucune bibliothèque d'animation** : tout est fait en CSS (`@keyframes`, transitions), et le parallaxe modifie seulement deux variables CSS.
 - **Pas de rendu React à chaque image** : le parallaxe et les effets n'utilisent pas l'état React, rien ne se redessine en boucle.
 - **Pages pré-rendues** par Next.js et chargées à la demande : on ne télécharge que le chapitre qu'on lit.
+
+**Mesure** : version de production, Chromium dans une fenêtre de 1366 × 768, chaque page ouverte dans un navigateur neuf puis lue jusqu'à la dernière réplique. Le chiffre retenu est la mémoire privée du processus de l'onglet au moment le plus haut, comme dans le gestionnaire de tâches de Chrome. Un onglet vide (`about:blank`) occupe déjà environ 65 Mo.
+
+| Page                                | Mémoire de l'onglet | Tas JavaScript |
+| ----------------------------------- | ------------------- | -------------- |
+| Accueil, crédits, options, mentions | 62 à 66 Mo          | 3 Mo           |
+| Choisir le chapitre                 | 62 Mo               | 3 Mo           |
+| Chapitres 0 à 8                     | 85 à 107 Mo         | 3 Mo           |
+| Chapitre train (le plus lourd)      | 130 à 155 Mo        | 3,4 Mo         |
+
+Selon les essais, toutes les pages restent **sous 160 Mo**, loin de la limite de 300 Mo.
 
 ### KPS × ESIEA : « Le pingouin prend la page »
 
