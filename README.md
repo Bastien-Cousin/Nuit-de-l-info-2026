@@ -9,6 +9,7 @@ Une nuit de 2026, en pleine Nuit de l'Info, un étudiant est envoyé par erreur 
 
 Le visiteur ne lit pas une page d'information : il écoute un **rescapé** lui raconter vingt ans d'avenir, réplique après réplique, dans des décors qui changent avec chaque phrase.
 
+> https://rescape-de-2046.netlify.app
 ---
 
 ## Sommaire
@@ -25,7 +26,6 @@ Le visiteur ne lit pas une page d'information : il écoute un **rescapé** lui r
 - [Limites connues](#limites-connues)
 - [Équipe et crédits](#équipe-et-crédits)
 
-> https://rescape-de-2046.netlify.app
 ---
 
 ## L'expérience
