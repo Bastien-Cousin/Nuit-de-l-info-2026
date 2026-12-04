@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import SceneTrain from "@/components/features/traversee/SceneTrain";
-import { chapitreSuivant } from "@/lib/chapitres";
-import { TRAIN, TRAIN_APRES } from "@/lib/train";
+import { suiteDe } from "@/lib/parcours";
+import { TRAIN } from "@/lib/train";
 
 // Chapitre train : la traversée sous la Manche (défi Getlink).
 // Une page à part, car ce chapitre a sa propre mise en scène : coupure de réseau,
@@ -11,11 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default function PageTrain() {
-  // Après le train, le récit reprend au chapitre qui suit celui d'avant le train
-  const suivant = chapitreSuivant(TRAIN_APRES);
-  const suite = suivant
-    ? { href: `/chapitres/${suivant.numero}`, label: `Chapitre ${suivant.numero}` }
-    : { href: "/", label: "Retour au menu" };
+  // Après le train : le bilan
+  const suite = suiteDe("train");
 
   return (
     <main className="relative min-h-dvh flex-1 overflow-hidden">
