@@ -260,7 +260,72 @@ html[data-remous="2"] main {
 
 /* ---------- Mobile ---------- */
 
+/* ---------- Photos scotchées à côté du carnet (Poutine, Trump) ---------- */
+
+.trn-photo {
+  position: absolute;
+  z-index: 29;
+  /* Juste à gauche du carnet, sous le panneau de gare */
+  right: calc(4vw + min(27vw, 400px) - 0.4vw);
+  top: 28vh;
+  padding: 0.7vh 0.7vh 0;
+  background: #f4efe6;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  rotate: -4deg;
+  animation: trn-photo 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+/* Le bout de scotch */
+.trn-photo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -1.3vh;
+  width: 9vh;
+  height: 2.6vh;
+  translate: -50% 0;
+  rotate: 5deg;
+  background: rgba(235, 225, 200, 0.7);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.trn-photo-image {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 22vh;
+}
+
+.trn-photo-legende {
+  padding: 0.5vh 0 0.8vh;
+  font-family: var(--font-ecriture), cursive;
+  font-size: clamp(14px, 2.2vh, 21px);
+  line-height: 1.1;
+  text-align: center;
+  color: #2b2520;
+}
+
+@keyframes trn-photo {
+  from {
+    opacity: 0;
+    translate: 0 -20px;
+    rotate: 4deg;
+  }
+}
+
 @media (max-width: 767px) {
+  /* Sur mobile, la photo se pose sur le coin bas du carnet, sans cacher le titre */
+  .trn-photo {
+    z-index: 31;
+    right: 5vw;
+    top: 50vh;
+  }
+
+  .trn-photo-image {
+    height: 10vh;
+  }
+
   .trn-carnet {
     right: auto;
     left: 6vw;
