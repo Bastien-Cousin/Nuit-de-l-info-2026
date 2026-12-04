@@ -11,7 +11,8 @@ export type Decor =
   | "metiers-ia"
   | "teleportation"
   | "rechauffement"
-  | "climat-gueri";
+  | "climat-gueri"
+  | "bilan";
 
 export type Chapitre = {
   numero: number;
@@ -23,6 +24,8 @@ export type Chapitre = {
   emotion: Emotion;
   // Chaque réplique s'affiche dans la boîte de dialogue, une à la fois
   repliques: string[];
+  // "centree" : le rescapé au centre et le texte centré en bas (chapitre du bilan)
+  miseEnPage?: "centree";
 };
 
 export const CHAPITRES: Chapitre[] = [
@@ -148,6 +151,25 @@ export const CHAPITRES: Chapitre[] = [
       "Alors elles ont réparé leurs dégâts toutes seules : des serveurs refroidis par la mer, alimentés par le soleil et le vent.",
       "Puis elles ont fait le reste : des forêts replantées arbre par arbre, et le CO₂ aspiré du ciel, transformé en pierre.",
       "En 2046, la banquise a repoussé, les glaciers aussi, et les hirondelles sont revenues. Pour la première fois depuis mon arrivée, j'ai souri.",
+    ],
+  },
+  {
+    numero: 8,
+    titre: "Le bilan",
+    annee: 2026,
+    lieu: "IUT, Nuit de l'Info",
+    decor: "bilan",
+    emotion: "calme",
+    miseEnPage: "centree",
+    // Dernier chapitre, après le train : il est revenu en 2026, dans la salle où tout a commencé, et fait le point
+    repliques: [
+      "Puis une lumière blanche, comme la première fois. J'ai rouvert les yeux ici, en 2026, dans cette salle. Il était 6 heures du matin.",
+      "Alors, 2046 ? Il y a eu du beau : des maladies guéries, plus d'embouteillages, un climat réparé.",
+      "Mais il y a eu le prix : des métiers disparus, une école qui n'apprend plus qu'à parler aux machines, des IA qui écoutent tout.",
+      "Le climat, elles l'ont réparé toutes seules. Ça s'est bien fini… mais personne ne le leur avait demandé, et personne n'aurait pu les arrêter.",
+      "Ce futur-là n'est pas encore écrit. Il se décide maintenant, chaque fois qu'on laisse une machine choisir à notre place.",
+      "Alors servez-vous de l'IA, mais vérifiez ce qu'elle dit, protégez vos données, et continuez d'apprendre à penser par vous-mêmes.",
+      "Moi, j'ai gardé mon carnet, et cette nuit, je vous ai tout raconté. La suite, c'est à vous de l'écrire.",
     ],
   },
 ];

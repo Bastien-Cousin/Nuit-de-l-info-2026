@@ -16,6 +16,8 @@ type DialogueProps = {
   langue?: Langue;
   // Traduction affichée sous certaines répliques
   sousTitres?: (string | undefined)[];
+  // Texte centré (chapitre du bilan)
+  centree?: boolean;
 };
 
 // Textes de la boîte de dialogue dans les deux langues
@@ -73,6 +75,7 @@ export default function Dialogue({
   onEtape,
   langue = "fr",
   sousTitres,
+  centree = false,
 }: DialogueProps) {
   const t = TEXTES[langue];
   const [index, setIndex] = useState(0);
@@ -146,7 +149,7 @@ export default function Dialogue({
         type="button"
         onClick={avancer}
         aria-label={enCours ? t.tout : t.suivante}
-        className="block min-h-[clamp(80px,12vh,120px)] w-full cursor-pointer text-left outline-none"
+        className={`block min-h-[clamp(80px,12vh,120px)] w-full cursor-pointer outline-none ${centree ? "text-center" : "text-left"}`}
       >
         <span aria-hidden="true" className="font-titre text-[clamp(16px,1.35vw,21px)] leading-[1.65] text-foreground/90">
           {replique.slice(0, tape)}

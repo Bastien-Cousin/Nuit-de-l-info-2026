@@ -12,6 +12,7 @@ import DecorTravailEcole from "./decors/4-metiers-ecole/DecorTravailEcole";
 import DecorTeleportation from "./decors/5-teleportation/DecorTeleportation";
 import DecorRechauffement from "./decors/6-rechauffement/DecorRechauffement";
 import DecorClimatGueri from "./decors/7-climat-gueri/DecorClimatGueri";
+import DecorBilan from "./decors/8-bilan/DecorBilan";
 import Dialogue from "./Dialogue";
 
 // Un décor par chapitre, choisi grâce au champ "decor" de lib/chapitres.ts
@@ -24,6 +25,7 @@ const DECORS = {
   teleportation: DecorTeleportation,
   rechauffement: DecorRechauffement,
   "climat-gueri": DecorClimatGueri,
+  bilan: DecorBilan,
 };
 
 type SceneChapitreProps = {
@@ -45,14 +47,27 @@ export default function SceneChapitre(props: SceneChapitreProps) {
 function Scene({ chapitre, suite }: SceneChapitreProps) {
   const [etape, setEtape] = useState(0);
   const Decor = DECORS[chapitre.decor];
+  const centree = chapitre.miseEnPage === "centree";
 
   return (
     <>
       <Decor etape={etape} />
 
-      {/* Boîte de dialogue, au-dessus du footer */}
-      <div className="absolute right-[max(5vw,20px)] bottom-[calc(48px+3vh)] left-[max(5vw,20px)] z-20 md:right-auto md:w-[min(62vw,960px)]">
-        <Dialogue repliques={chapitre.repliques} emotion={chapitre.emotion} suite={suite} onEtape={setEtape} />
+      {/* Boîte de dialogue, au-dessus du footer (centrée pour le bilan) */}
+      <div
+        className={
+          centree
+            ? "absolute bottom-[calc(48px+3vh)] left-1/2 z-20 w-[min(90vw,860px)] -translate-x-1/2"
+            : "absolute right-[max(5vw,20px)] bottom-[calc(48px+3vh)] left-[max(5vw,20px)] z-20 md:right-auto md:w-[min(62vw,960px)]"
+        }
+      >
+        <Dialogue
+          repliques={chapitre.repliques}
+          emotion={chapitre.emotion}
+          suite={suite}
+          onEtape={setEtape}
+          centree={centree}
+        />
       </div>
     </>
   );

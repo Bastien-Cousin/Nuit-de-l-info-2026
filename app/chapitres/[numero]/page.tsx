@@ -44,6 +44,9 @@ async function ContenuChapitre({ params }: Pick<PageProps<"/chapitres/[numero]">
         ? { href: `/chapitres/${suivant.numero}`, label: `Chapitre ${suivant.numero}` }
         : { href: "/", label: "Retour au menu" };
 
+  // Bilan : le rescapé au centre, titre et texte centrés
+  const centree = chapitre.miseEnPage === "centree";
+
   return (
     <>
       {/* En-tête du chapitre */}
@@ -63,18 +66,28 @@ async function ContenuChapitre({ params }: Pick<PageProps<"/chapitres/[numero]">
         <Link href="/chapitres/train" className="ml-3 text-xs underline">
           train
         </Link>
-        <p className="mt-5 flex items-center gap-3 text-xs tracking-[0.28em] text-accent uppercase">
+        <p
+          className={`mt-5 flex items-center gap-3 text-xs tracking-[0.28em] text-accent uppercase ${centree ? "justify-center" : ""}`}
+        >
           <span aria-hidden="true" className="h-px w-8 bg-accent" />
           Chapitre {chapitre.numero} · {chapitre.annee}
           {chapitre.lieu && ` · ${chapitre.lieu}`}
         </p>
-        <h1 className="mt-2 max-w-[min(22ch,40vw)] font-titre max-md:max-w-none text-[clamp(28px,3.2vw,52px)] leading-tight text-foreground uppercase [text-shadow:0_0_28px_var(--halo)]">
+        <h1
+          className={`mt-2 font-titre text-[clamp(28px,3.2vw,52px)] leading-tight text-foreground uppercase [text-shadow:0_0_28px_var(--halo)] ${centree ? "text-center" : "max-w-[min(22ch,40vw)] max-md:max-w-none"}`}
+        >
           {chapitre.titre}
         </h1>
       </div>
 
-      {/* Le rescapé, à droite, qui raconte */}
-      <Buste className="pointer-events-none absolute top-[24vh] right-[7vw] bottom-0 z-10 w-[min(22vw,46vh)] max-md:right-[-6vw] max-md:w-[48vw] max-md:opacity-50" />
+      {/* Le rescapé, à droite, qui raconte (au centre pour le bilan) */}
+      <Buste
+        className={
+          centree
+            ? "pointer-events-none absolute top-[27vh] bottom-0 left-1/2 z-10 w-[min(20vw,42vh)] -translate-x-1/2 max-md:w-[46vw] max-md:opacity-60"
+            : "pointer-events-none absolute top-[24vh] right-[7vw] bottom-0 z-10 w-[min(22vw,46vh)] max-md:right-[-6vw] max-md:w-[48vw] max-md:opacity-50"
+        }
+      />
 
       {/* Décor et boîte de dialogue, qui avancent ensemble au fil du récit */}
       {/* key : on repart de la première réplique à chaque changement de chapitre */}
