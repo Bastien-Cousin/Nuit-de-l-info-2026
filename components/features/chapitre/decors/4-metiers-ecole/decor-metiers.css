@@ -1,0 +1,655 @@
+/* Décor du chapitre 4, première partie (DecorMetiers.tsx) : l'agence pour l'emploi de 2046 et une ville qui tourne seule.
+   Toutes les classes commencent par te- pour éviter les conflits.
+   Le décor suit le récit grâce à l'attribut data-etape (0 ou 1) posé sur .te-decor. */
+
+.te-decor {
+  --px: 0;
+  --py: 0;
+  --cyan: 95, 212, 232;
+  --or: 255, 196, 110;
+}
+
+/* Chaque couche bouge selon la souris et sa profondeur (--p) */
+.te-couche {
+  position: absolute;
+  inset: -30px;
+  transform: translate3d(calc(var(--px) * var(--p) * -1), calc(var(--py) * var(--p) * -1), 0);
+  transition: transform 0.6s ease-out;
+}
+
+/* Le tableau et sa photo au trombone passent devant les robots du premier plan */
+.te-couche-tableau {
+  z-index: 1;
+}
+
+/* ---------- Le ciel du soir ---------- */
+
+.te-ciel {
+  background:
+    radial-gradient(ellipse 80% 35% at 50% 58%, rgba(var(--cyan), 0.1), transparent 70%),
+    linear-gradient(#080b12, #121725 45%, #1d2230 60%, #1c1916 72%);
+  transition: background 1s ease;
+}
+
+.te-etoile {
+  position: absolute;
+  border-radius: 50%;
+  background: #f3ead9;
+  animation: te-scintille 4s ease-in-out infinite;
+}
+
+/* ---------- La ville automatique ---------- */
+
+.te-ville {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(30px + 56vh);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  opacity: 0.85;
+}
+
+/* Bureaux : toutes les fenêtres allumées pareil, d'une lumière froide de machine */
+.te-tour {
+  flex-shrink: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, rgba(8, 10, 14, 0.9) 6px 9px),
+    repeating-linear-gradient(transparent 0 5px, rgba(8, 10, 14, 0.9) 5px 9px),
+    rgba(var(--cyan), 0.22);
+  box-shadow: inset 0 0 0 1px #0e1117;
+  transition: background-color 1s ease;
+}
+
+/* Usine au toit en dents de scie */
+.te-usine {
+  position: absolute;
+  left: 5vw;
+  top: calc(30px + 42vh);
+  width: 17vw;
+  height: 14vh;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 1.6vw, rgba(var(--or), 0.35) 1.6vw 2.4vw) 0 55% / 100% 18% no-repeat,
+    #0d0f13;
+  clip-path: polygon(
+    0 25%,
+    20% 0,
+    20% 25%,
+    40% 0,
+    40% 25%,
+    60% 0,
+    60% 25%,
+    80% 0,
+    80% 25%,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+.te-cheminee {
+  position: absolute;
+  left: calc(5vw + 13vw);
+  top: calc(30px + 33vh);
+  width: 1.4vw;
+  height: 10vh;
+  background: #0d0f13;
+}
+
+.te-vapeur {
+  position: absolute;
+  left: 50%;
+  top: -1vh;
+  width: 2vw;
+  height: 2vw;
+  margin-left: -1vw;
+  border-radius: 50%;
+  background: rgba(200, 210, 220, 0.18);
+  filter: blur(4px);
+  animation: te-vapeur 5s ease-out infinite;
+}
+
+.te-vapeur + .te-vapeur {
+  animation-delay: -2.5s;
+}
+
+/* Drones de livraison qui traversent le ciel */
+.te-drone {
+  position: absolute;
+  left: 0;
+  top: calc(30px + 13vh);
+  width: 2.6vw;
+  height: 4px;
+  border-radius: 2px;
+  background: #2a2f38;
+  box-shadow:
+    -0.6vw -3px 0 -1px rgba(var(--cyan), 0.6),
+    0.6vw -3px 0 -1px rgba(var(--cyan), 0.6);
+  animation: te-vol 22s linear infinite;
+}
+
+.te-drone-2 {
+  top: calc(30px + 22vh);
+  animation-duration: 30s;
+  animation-delay: -14s;
+}
+
+/* Petit voyant clignotant du drone */
+.te-drone::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ff6a5a;
+  animation: te-clignote 1s steps(1, end) infinite;
+}
+
+.te-colis {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 1vw;
+  height: 1vw;
+  margin-left: -0.5vw;
+  background: #8a6a42;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Le tableau d'affichage (comme dans une gare) ---------- */
+
+.te-tableau {
+  position: absolute;
+  left: calc(30px + 46vw);
+  top: calc(30px + 7vh);
+  width: min(24vw, 360px);
+  padding: 12px 14px 10px;
+  border: 1px solid rgba(230, 221, 208, 0.15);
+  border-radius: 4px;
+  background: linear-gradient(#111317, #0a0b0d);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.5),
+    0 0 0 4px #15171b;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(10px, 0.85vw, 13px);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #e9e4da;
+  perspective: 300px;
+}
+
+.te-titre {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(230, 221, 208, 0.12);
+  font-size: 0.85em;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+
+.te-ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 0;
+  transition: background-color 0.6s ease;
+}
+
+/* Chaque case : une palette qui bascule quand son texte change (comme un tableau de gare) */
+.te-volet {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: linear-gradient(#1c1f25 50%, #16181d 50%);
+  animation: te-bascule 0.45s ease-out both;
+}
+
+.te-qui {
+  min-width: 6.5em;
+  text-align: center;
+  color: rgb(var(--cyan));
+}
+
+.te-humain .te-qui {
+  color: rgb(var(--or));
+}
+
+.te-conseiller {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(230, 221, 208, 0.12);
+  font-size: 0.8em;
+  text-align: right;
+  color: rgba(var(--cyan), 0.8);
+}
+
+.te-sourire {
+  display: inline-block;
+  animation: te-sourire 3s ease-in-out infinite;
+}
+
+/* ---------- Premier plan : sol, chaîne de montage, robots, banc ---------- */
+
+.te-sol {
+  position: absolute;
+  inset: calc(30px + 56vh) 0 0 0;
+  background: linear-gradient(#16151a, #0f0d0b);
+}
+
+/* Tapis roulant */
+.te-chaine {
+  position: absolute;
+  left: calc(30px + 27vw);
+  top: calc(30px + 53vh);
+  width: 41vw;
+  height: 2.2vh;
+  border-radius: 1vh;
+  background: repeating-linear-gradient(90deg, #2b2a2e 0 10px, #1d1c20 10px 20px);
+  box-shadow: 0 3px 0 #0b0a0c;
+  animation: te-tapis 0.8s linear infinite;
+}
+
+.te-carton {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 2.2vw;
+  height: 2.8vh;
+  background: linear-gradient(#a07c4e, #7d5f3a);
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.2);
+  animation: te-convoie 9s linear infinite;
+}
+
+/* Bras robotisé : il pivote à l'épaule et au coude */
+.te-bras {
+  position: absolute;
+  top: calc(30px + 53vh);
+  width: 0;
+  height: 0;
+}
+
+.te-bras-1 {
+  left: calc(30px + 37vw);
+}
+
+.te-bras-2 {
+  left: calc(30px + 57vw);
+}
+
+.te-socle {
+  position: absolute;
+  left: -2.2vh;
+  bottom: 0;
+  width: 4.4vh;
+  height: 2vh;
+  border-radius: 1vh 1vh 0 0;
+  background: #3a3d44;
+}
+
+.te-segment {
+  position: absolute;
+  left: -0.6vh;
+  bottom: 1.4vh;
+  width: 1.2vh;
+  height: 12vh;
+  border-radius: 0.6vh;
+  background: linear-gradient(90deg, #e0a43a, #b77f22);
+  transform-origin: 50% 100%;
+  animation: te-epaule 3s ease-in-out infinite;
+}
+
+.te-avant-bras {
+  position: absolute;
+  left: 0.1vh;
+  top: 0;
+  width: 1vh;
+  height: 10vh;
+  border-radius: 0.5vh;
+  background: linear-gradient(90deg, #e0a43a, #b77f22);
+  transform-origin: 50% 0.5vh;
+  animation: te-coude 3s ease-in-out infinite;
+}
+
+/* Articulation et voyant au coude */
+.te-avant-bras::before {
+  content: "";
+  position: absolute;
+  left: -0.3vh;
+  top: -0.3vh;
+  width: 1.6vh;
+  height: 1.6vh;
+  border-radius: 50%;
+  background: #2a2c31;
+  box-shadow: 0 0 0 2px rgba(var(--cyan), 0.6);
+}
+
+.te-pince {
+  position: absolute;
+  left: -0.6vh;
+  bottom: -1.2vh;
+  width: 2.2vh;
+  height: 1.4vh;
+  border: 0.4vh solid #3a3d44;
+  border-top-width: 0.6vh;
+  border-bottom: none;
+}
+
+.te-bras-2 .te-segment,
+.te-bras-2 .te-avant-bras {
+  animation-delay: -1.5s;
+}
+
+/* Le banc des humains qui ne travaillent plus */
+.te-banc {
+  position: absolute;
+  left: calc(30px + 6vw);
+  top: calc(30px + 51vh);
+  width: 15vw;
+  height: 1.2vh;
+  border-radius: 3px;
+  background: #3b2f22;
+  box-shadow:
+    1.5vw 1.2vh 0 -0.2vh #2a2118,
+    13vw 1.2vh 0 -0.2vh #2a2118;
+}
+
+/* Silhouette assise (même style que le rescapé) */
+.te-assis {
+  position: absolute;
+  bottom: 100%;
+  width: 3.4vh;
+  height: 5.5vh;
+  margin-left: 1vw;
+  border-radius: 1.4vh 1.4vh 0 0;
+  background: var(--silhouette);
+  box-shadow: 0 0 0 1px rgba(230, 221, 208, 0.12);
+  opacity: 0;
+  translate: 0 1vh;
+  transition:
+    opacity 0.8s ease,
+    translate 0.8s ease;
+  animation: te-ennui 4s ease-in-out infinite;
+}
+
+.te-assis::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.3vh);
+  width: 2.5vh;
+  height: 2.5vh;
+  margin-left: -1.25vh;
+  border-radius: 50%;
+  background: var(--silhouette);
+  box-shadow: 0 0 0 1px rgba(230, 221, 208, 0.12);
+}
+
+/* Bulle « ? » : ils cherchent quoi faire de leur journée */
+.te-bulle {
+  position: absolute;
+  left: 60%;
+  bottom: calc(100% + 3.6vh);
+  padding: 0 0.6vh;
+  border-radius: 1vh;
+  background: rgba(230, 221, 208, 0.9);
+  font-family: var(--font-special-elite), serif;
+  font-size: 1.6vh;
+  color: #1c1916;
+  animation: te-flotte 2.4s ease-in-out infinite;
+}
+
+/* ---------- Ambiance ---------- */
+
+.te-vignette {
+  background:
+    linear-gradient(to bottom, rgba(20, 18, 16, 0.45), transparent 25%),
+    linear-gradient(to top, rgba(20, 18, 16, 0.85), transparent 40%),
+    radial-gradient(ellipse at 55% 40%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* ---------- Le décor suit le récit ---------- */
+
+/* Étape 1 : la ville tourne à plein régime, sans personne… */
+.te-decor[data-etape="1"] .te-tour {
+  background-color: rgba(var(--cyan), 0.4);
+}
+
+.te-decor[data-etape="1"] .te-segment,
+.te-decor[data-etape="1"] .te-avant-bras {
+  animation-duration: 1.4s;
+}
+
+.te-decor[data-etape="1"] .te-carton {
+  animation-duration: 4.5s;
+}
+
+/* … et les humains, sans travail, viennent s'asseoir sur le banc */
+.te-decor[data-etape="1"] .te-assis {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.te-decor[data-etape="1"] .te-assis:nth-child(2) {
+  transition-delay: 0.4s;
+}
+
+.te-decor[data-etape="1"] .te-assis:nth-child(3) {
+  transition-delay: 0.8s;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes te-scintille {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes te-bascule {
+  from {
+    transform: rotateX(-90deg);
+    opacity: 0.3;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes te-vapeur {
+  from {
+    transform: translateY(0) scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(1.5vw, -8vh) scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes te-vol {
+  from {
+    translate: -6vw 0;
+  }
+  50% {
+    translate: 53vw -2vh;
+  }
+  to {
+    translate: 112vw 0;
+  }
+}
+
+@keyframes te-clignote {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes te-tapis {
+  to {
+    background-position: 20px 0;
+  }
+}
+
+@keyframes te-convoie {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: calc(41vw - 2.2vw) 0;
+  }
+}
+
+@keyframes te-epaule {
+  0%,
+  100% {
+    rotate: -18deg;
+  }
+  50% {
+    rotate: 14deg;
+  }
+}
+
+@keyframes te-coude {
+  0%,
+  100% {
+    rotate: -35deg;
+  }
+  50% {
+    rotate: -75deg;
+  }
+}
+
+@keyframes te-ennui {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: 3deg;
+  }
+}
+
+@keyframes te-flotte {
+  50% {
+    translate: 0 -0.6vh;
+  }
+}
+
+@keyframes te-sourire {
+  0%,
+  80%,
+  100% {
+    transform: none;
+  }
+  90% {
+    transform: scaleY(0.2);
+  }
+}
+
+/* Sur mobile : le tableau passe sous le titre, la chaîne de montage disparaît */
+@media (max-width: 767px) {
+  .te-tableau {
+    left: calc(30px + 6vw);
+    top: calc(30px + 25vh);
+    width: 64vw;
+  }
+
+  .te-chaine,
+  .te-bras {
+    display: none;
+  }
+
+  .te-banc {
+    width: 40vw;
+    top: calc(30px + 56vh);
+    box-shadow:
+      4vw 1.2vh 0 -0.2vh #2a2118,
+      34vw 1.2vh 0 -0.2vh #2a2118;
+  }
+
+  .te-assis {
+    margin-left: 6vw;
+  }
+}
+
+/* La photo de l'usine robotisée, accrochée au tableau avec un trombone (étape 1) */
+.te-photo {
+  position: absolute;
+  right: -14px;
+  top: calc(100% - 18px);
+  width: 62%;
+  margin: 0;
+  padding: 5px 5px 0;
+  background: #f4efe6;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  rotate: 4deg;
+  opacity: 0;
+  translate: 0 -12px;
+  transition:
+    opacity 0.6s ease 0.9s,
+    translate 0.6s ease 0.9s;
+}
+
+.te-decor:not([data-etape="0"]) .te-photo {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.te-photo-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.te-photo figcaption {
+  padding: 3px 0 5px;
+  text-align: center;
+  font-family: var(--font-ecriture), cursive;
+  font-size: clamp(13px, 1.2vw, 19px);
+  line-height: 1.1;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #3a3026;
+}
+
+.te-trombone {
+  position: absolute;
+  left: 18%;
+  top: -16px;
+  width: 14px;
+  height: 36px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+/* Sur mobile, le buste du rescapé occupe la droite : la photo passe à gauche, sous le tableau */
+@media (max-width: 767px) {
+  .te-photo {
+    left: 10%;
+    right: auto;
+    top: calc(100% - 26px);
+    width: 50%;
+    rotate: -3deg;
+  }
+}
+
+/* Pour les visiteurs qui demandent moins d'animations : décor immobile */
+@media (prefers-reduced-motion: reduce) {
+  .te-decor *,
+  .te-decor[data-etape] .te-segment,
+  .te-decor[data-etape] .te-avant-bras,
+  .te-decor[data-etape] .te-carton {
+    animation: none !important;
+  }
+
+  .te-drone,
+  .te-vapeur {
+    display: none;
+  }
+
+  .te-couche {
+    transform: none;
+  }
+}
