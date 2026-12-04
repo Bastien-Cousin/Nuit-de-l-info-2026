@@ -3,8 +3,7 @@ import Link from "next/link";
 // Petit footer discret, aligné à droite sur une seule ligne.
 // Il flotte en bas de l'écran, par-dessus le décor (le rescapé passe dessous).
 const LIENS = [
-  { href: "#", label: "Mentions légales" },
-  { href: "#", label: "Accessibilité" },
+  { href: "/mentions-legales", label: "Mentions légales" },
   { href: "#", label: "Crédits" },
 ];
 
