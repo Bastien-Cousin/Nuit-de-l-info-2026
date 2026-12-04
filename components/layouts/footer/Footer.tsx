@@ -4,7 +4,7 @@ import Link from "next/link";
 // Il flotte en bas de l'écran, par-dessus le décor (le rescapé passe dessous).
 const LIENS = [
   { href: "/mentions-legales", label: "Mentions légales" },
-  { href: "#", label: "Crédits" },
+  { href: "/credits", label: "Crédits" },
 ];
 
 export default function Footer() {
