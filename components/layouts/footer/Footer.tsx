@@ -1,17 +1,16 @@
 import Link from "next/link";
 
-// Petit footer discret, aligné à droite sur une seule ligne.
+// Pied de page discret, aligné à gauche.
 // Il flotte en bas de l'écran, par-dessus le décor (le rescapé passe dessous).
 const LIENS = [
-  { href: "#", label: "Mentions légales" },
-  { href: "#", label: "Accessibilité" },
+  { href: "/mentions-legales", label: "Mentions légales" },
   { href: "#", label: "Crédits" },
 ];
 
 export default function Footer() {
   return (
     <footer className="absolute inset-x-0 bottom-0 z-10 border-t border-foreground/10 bg-background/25">
-      <ul className="flex flex-wrap items-center justify-end gap-x-6 gap-y-1 px-[max(4vw,16px)] py-3 text-xs text-foreground/55">
+      <ul className="flex flex-wrap items-center justify-start gap-x-6 gap-y-1 px-[max(4vw,16px)] py-3 text-xs text-foreground/55">
         <li>© 2026 Nuit de l&apos;Info</li>
         {LIENS.map((lien) => (
           <li key={lien.label}>

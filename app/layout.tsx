@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Special_Elite } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/layouts/Header";
 import Footer from "@/components/layouts/footer/Footer";
 
 const geistSans = Geist({
@@ -33,7 +32,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${specialElite.variable} h-full antialiased`}
     >
       <body className="relative flex min-h-dvh flex-col bg-background font-sans text-foreground">
-        <Header />
         {children}
         <Footer />
       </body>
