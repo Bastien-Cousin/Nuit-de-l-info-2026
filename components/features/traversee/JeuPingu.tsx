@@ -12,6 +12,8 @@ const TEXTES = {
     terrain: "Casiers",
     casier: "Casier",
     score: "Paires trouvées",
+    coups: "Coups",
+    temps: "Temps",
     paire: "Paire trouvée",
     different: "Deux objets différents. Les casiers se referment.",
     victoire: "Toutes les paires sont trouvées. Pingu est prêt pour la banquise !",
@@ -25,6 +27,8 @@ const TEXTES = {
     terrain: "Lockers",
     casier: "Locker",
     score: "Pairs found",
+    coups: "Moves",
+    temps: "Time",
     paire: "Pair found",
     different: "Two different items. The lockers are closing.",
     victoire: "All pairs found. Pingu is ready to head out onto the ice!",
@@ -122,10 +126,14 @@ export default function JeuPingu({ langue, enPause }: { langue: Langue; enPause:
         </ul>
 
         <div className="pingu-actions">
-          <output className="pingu-resultat" aria-atomic="true">
-            <span className="pingu-score">{t.score} <span data-score>0</span> / {OBJETS.length}</span>
-            <span className="pingu-etat" data-etat />
-          </output>
+          <div className="pingu-resultat">
+            <div className="pingu-statistiques">
+              <p className="pingu-score">{t.score} <span data-score>0</span> / {OBJETS.length}</p>
+              <p>{t.coups} <span data-coups>0</span></p>
+              <p>{t.temps} <span role="timer" data-chrono>00:00</span></p>
+            </div>
+            <output className="pingu-etat" aria-atomic="true" data-etat />
+          </div>
           <button type="button" data-rejouer>{t.rejouer}</button>
         </div>
       </dialog>
