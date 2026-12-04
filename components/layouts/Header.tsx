@@ -60,11 +60,11 @@ export default function Header() {
         </p>
       </div>
 
-      {/* Menu : grands boutons empilés ; au survol, un trait apparaît sous le libellé */}
-      <nav aria-label="Menu principal" className="pointer-events-auto mt-auto h-[min(56vh,560px)]">
-        <ul className="flex h-full flex-col gap-[clamp(10px,2.2vh,22px)]">
+      {/* Menu : boutons fins empilés ; au survol, un trait apparaît sous le libellé */}
+      <nav aria-label="Menu principal" className="pointer-events-auto mt-auto">
+        <ul className="flex flex-col gap-[clamp(8px,1.4vh,14px)]">
           {MENU.map((item, i) => (
-            <li key={item.href} className="flex-1">
+            <li key={item.href}>
               <Link
                 ref={(el) => {
                   liens.current[i] = el;
@@ -75,7 +75,7 @@ export default function Header() {
                 onMouseLeave={() => choisir(-1)}
                 onFocus={() => choisir(i)}
                 onBlur={() => choisir(-1)}
-                className="group relative flex h-full items-center border border-foreground/12 bg-black/35 px-[clamp(20px,2vw,36px)] font-titre text-[clamp(18px,1.75vw,28px)] leading-tight tracking-[0.03em] text-foreground/55 uppercase transition-[color,border-color,background-color] duration-300 outline-none data-[actif=true]:border-foreground/25 data-[actif=true]:bg-black/55 data-[actif=true]:text-foreground"
+                className="group relative flex items-center border border-foreground/12 bg-black/35 px-[clamp(20px,2vw,36px)] py-[clamp(10px,1.6vh,16px)] font-titre text-[clamp(18px,1.75vw,28px)] leading-tight tracking-[0.03em] text-foreground/55 uppercase transition-[color,border-color,background-color] duration-300 outline-none data-[actif=true]:border-foreground/25 data-[actif=true]:bg-black/55 data-[actif=true]:text-foreground"
               >
                 {COINS.map((coin) => (
                   <span
@@ -84,7 +84,7 @@ export default function Header() {
                     className={`absolute -m-px h-3.5 w-3.5 border-accent opacity-0 transition-opacity duration-300 group-data-[actif=true]:opacity-100 ${coin}`}
                   />
                 ))}
-                <span className="relative inline-block pb-2">
+                <span className="relative inline-block pb-1">
                   {item.label}
                   <span
                     aria-hidden="true"
