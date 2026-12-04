@@ -6,7 +6,7 @@ import Link from "next/link";
 // Menu principal façon menu de jeu.
 // Les routes seront créées avec les chapitres et les options.
 const MENU = [
-  { href: "/chapitres/1", label: "Lancer l'expérience" },
+  { href: "/chapitres/0", label: "Lancer l'expérience" },
   { href: "/chapitres", label: "Choisir le chapitre" },
   { href: "/options", label: "Options" },
 ];

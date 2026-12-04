@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Buste from "@/components/features/accueil/Buste";
 import SceneChapitre from "@/components/features/chapitre/SceneChapitre";
-import { CHAPITRES, trouverChapitre } from "@/lib/chapitres";
+import { CHAPITRES, chapitreSuivant, trouverChapitre } from "@/lib/chapitres";
 
 // Tous les chapitres sont générés à l'avance : le récit marche aussi hors ligne
 export function generateStaticParams() {
@@ -34,7 +34,7 @@ async function ContenuChapitre({ params }: Pick<PageProps<"/chapitres/[numero]">
   const chapitre = trouverChapitre(numero);
   if (!chapitre) notFound();
 
-  const suivant = trouverChapitre(chapitre.numero + 1);
+  const suivant = chapitreSuivant(chapitre.numero);
   const suite = suivant
     ? { href: `/chapitres/${suivant.numero}`, label: `Chapitre ${suivant.numero}` }
     : { href: "/", label: "Retour au menu" };
@@ -49,11 +49,18 @@ async function ContenuChapitre({ params }: Pick<PageProps<"/chapitres/[numero]">
         >
           ‹ Menu
         </Link>
+        {/* TEMPORAIRE (dev) : accès direct à chaque chapitre, à retirer avant la mise en ligne */}
+        {CHAPITRES.map((c) => (
+          <Link key={c.numero} href={`/chapitres/${c.numero}`} className="ml-3 text-xs underline">
+            {c.numero}
+          </Link>
+        ))}
         <p className="mt-5 flex items-center gap-3 text-xs tracking-[0.28em] text-accent uppercase">
           <span aria-hidden="true" className="h-px w-8 bg-accent" />
           Chapitre {chapitre.numero} · {chapitre.annee}
+          {chapitre.lieu && ` · ${chapitre.lieu}`}
         </p>
-        <h1 className="mt-2 max-w-[22ch] font-titre text-[clamp(28px,3.2vw,52px)] leading-tight text-foreground uppercase [text-shadow:0_0_28px_var(--halo)]">
+        <h1 className="mt-2 max-w-[min(22ch,40vw)] font-titre max-md:max-w-none text-[clamp(28px,3.2vw,52px)] leading-tight text-foreground uppercase [text-shadow:0_0_28px_var(--halo)]">
           {chapitre.titre}
         </h1>
       </div>
@@ -62,7 +69,8 @@ async function ContenuChapitre({ params }: Pick<PageProps<"/chapitres/[numero]">
       <Buste className="pointer-events-none absolute top-[24vh] right-[7vw] bottom-0 z-10 w-[min(22vw,46vh)] max-md:right-[-6vw] max-md:w-[48vw] max-md:opacity-50" />
 
       {/* Décor et boîte de dialogue, qui avancent ensemble au fil du récit */}
-      <SceneChapitre chapitre={chapitre} suite={suite} />
+      {/* key : on repart de la première réplique à chaque changement de chapitre */}
+      <SceneChapitre key={chapitre.numero} chapitre={chapitre} suite={suite} />
     </>
   );
 }

@@ -14,7 +14,7 @@ type DialogueProps = {
 };
 
 // Vitesse de frappe selon l'émotion du rescapé (en ms par lettre)
-const VITESSE: Record<Emotion, number> = { calme: 34, effraye: 18, amuse: 24 };
+const VITESSE: Record<Emotion, number> = { calme: 34, effraye: 18, amuse: 24, surpris: 28, choque: 30, impressionne: 32 };
 
 // Coins façon viseur, comme sur les boutons du menu
 const COINS = [
@@ -130,9 +130,14 @@ export default function Dialogue({ repliques, emotion, suite, onEtape }: Dialogu
         </ol>
 
         {derniere && !enCours ? (
-          <Link href={suite.href} className={`${BOUTON} text-accent`}>
-            <span className="max-sm:sr-only">{suite.label}</span> ›
-          </Link>
+          <div className="flex items-center gap-5">
+            <button type="button" onClick={() => aller(0)} className={BOUTON}>
+              ↺ <span className="max-sm:sr-only">Rejouer</span>
+            </button>
+            <Link href={suite.href} className={`${BOUTON} text-accent`}>
+              <span className="max-sm:sr-only">{suite.label}</span> ›
+            </Link>
+          </div>
         ) : (
           <button type="button" onClick={avancer} className={BOUTON}>
             <span className="max-sm:sr-only">Suivant</span> ›
