@@ -1,7 +1,7 @@
 # Rescapé de 2046 - Nuit de l'Info 2026
 
 > **Ce que l'IA fera de nous, je l'ai vu…**
-> https://rescape-de-2046.netlify.app
+
 
 Site narratif réalisé pendant la **Nuit de l'Info 2026** (3–4 décembre 2026), à l'IUT du Littoral Côte d'Opale, à Calais.
 
@@ -25,6 +25,7 @@ Le visiteur ne lit pas une page d'information : il écoute un **rescapé** lui r
 - [Limites connues](#limites-connues)
 - [Équipe et crédits](#équipe-et-crédits)
 
+> https://rescape-de-2046.netlify.app
 ---
 
 ## L'expérience
