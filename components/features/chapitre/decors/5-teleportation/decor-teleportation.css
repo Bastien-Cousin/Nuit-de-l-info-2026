@@ -1,0 +1,641 @@
+/* Décor du chapitre 5 (DecorTeleportation.tsx) : la cour de l'école et sa cabine de téléportation.
+   Toutes les classes commencent par tp- pour éviter les conflits.
+   Le décor suit le récit grâce à l'attribut data-etape (0 à 4) posé sur .tp-decor. */
+
+.tp-decor {
+  --px: 0;
+  --py: 0;
+  --cyan: 95, 212, 232;
+  --violet: 160, 130, 255;
+  --or: 255, 196, 110;
+  /* Axe du portail et longueur de la file d'élèves */
+  --cx: 57vw;
+  --file: 24vw;
+}
+
+/* Chaque couche bouge selon la souris et sa profondeur (--p) */
+.tp-couche {
+  position: absolute;
+  inset: -30px;
+  transform: translate3d(calc(var(--px) * var(--p) * -1), calc(var(--py) * var(--p) * -1), 0);
+  transition: transform 0.6s ease-out;
+}
+
+/* ---------- Le ciel ---------- */
+
+.tp-ciel {
+  background:
+    radial-gradient(ellipse 50% 40% at 57% 45%, rgba(var(--violet), 0.12), transparent 70%),
+    linear-gradient(#070812, #121330 45%, #2a2340 62%, #1c1916 75%);
+}
+
+.tp-etoile {
+  position: absolute;
+  border-radius: 50%;
+  background: #f3ead9;
+  animation: tp-scintille 4s ease-in-out infinite;
+}
+
+/* ---------- La ville au loin ---------- */
+
+.tp-ville {
+  position: absolute;
+  left: calc(30px + 28vw);
+  right: 0;
+  top: 0;
+  height: calc(30px + 49vh);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.tp-maison {
+  position: relative;
+  flex-shrink: 0;
+  background: #15141d;
+  /* Toit pointu */
+  clip-path: polygon(0 30%, 50% 0, 100% 30%, 100% 100%, 0 100%);
+}
+
+.tp-fenetre {
+  position: absolute;
+  left: 35%;
+  top: 50%;
+  width: 30%;
+  height: 20%;
+  background: rgba(var(--or), 0.8);
+}
+
+/* Éclair d'arrivée : un élève réapparaît chez lui */
+.tp-arrivee {
+  position: absolute;
+  bottom: 1vh;
+  width: 0.6vw;
+  height: 14vh;
+  border-radius: 50%;
+  background: linear-gradient(to top, rgba(var(--cyan), 0.9), transparent);
+  filter: blur(1px);
+  opacity: 0;
+}
+
+/* ---------- L'école ---------- */
+
+/* Une aile basse de l'école, sous le titre */
+.tp-ecole {
+  position: absolute;
+  left: 0;
+  top: calc(30px + 39vh);
+  width: calc(30px + 28vw);
+  height: 11vh;
+  background:
+    repeating-linear-gradient(90deg, rgba(var(--or), 0.35) 0 3vw, transparent 3vw 4vw) 0 30% / 100% 30% no-repeat,
+    linear-gradient(#211b16, #191410);
+  border-top: 6px solid #2c241c;
+}
+
+.tp-porte {
+  position: absolute;
+  right: 4vw;
+  bottom: 0;
+  width: 3.2vw;
+  height: 7vh;
+  border-radius: 1.6vw 1.6vw 0 0;
+  background: #0f0c0a;
+  box-shadow: inset 0 0 0 2px #2c241c;
+}
+
+/* La cloche de l'école */
+.tp-cloche {
+  position: absolute;
+  right: 1.2vw;
+  top: -3.2vh;
+  width: 2.6vh;
+  height: 2.4vh;
+  border-radius: 50% 50% 20% 20%;
+  background: linear-gradient(#d8b06a, #9a7638);
+  transform-origin: 50% 0;
+}
+
+.tp-dring {
+  position: absolute;
+  right: -7vw;
+  top: -3vh;
+  font-family: var(--font-special-elite), serif;
+  font-size: clamp(11px, 1vw, 16px);
+  letter-spacing: 0.1em;
+  color: rgb(var(--or));
+  text-shadow: 0 0 8px rgba(var(--or), 0.6);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* ---------- Le portail ---------- */
+
+.tp-portail {
+  position: absolute;
+  left: calc(30px + var(--cx) - 6vh);
+  top: calc(30px + 27vh);
+  width: 12vh;
+  height: 22vh;
+  border-radius: 50%;
+}
+
+/* Tourbillon : un grand cercle qui tourne, vu à travers l'ovale du portail */
+.tp-vortex {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0.15;
+  transition: opacity 1.2s ease;
+}
+
+.tp-vortex::before {
+  content: "";
+  position: absolute;
+  inset: -30% -60%;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgba(var(--cyan), 0.7),
+    rgba(var(--violet), 0.15),
+    rgba(var(--cyan), 0.5),
+    rgba(var(--violet), 0.6),
+    rgba(var(--cyan), 0.1),
+    rgba(var(--cyan), 0.7)
+  );
+  animation: tp-tourne 3s linear infinite;
+}
+
+.tp-anneau {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(var(--cyan), 0.85);
+  box-shadow:
+    0 0 18px rgba(var(--cyan), 0.6),
+    inset 0 0 18px rgba(var(--cyan), 0.4);
+  opacity: 0.4;
+  transition: opacity 1.2s ease;
+}
+
+.tp-anneau-2 {
+  inset: -8%;
+  border: 1px dashed rgba(var(--violet), 0.6);
+  box-shadow: none;
+  animation: tp-pulse 2s ease-in-out infinite;
+}
+
+/* Plateforme lumineuse sous le portail */
+.tp-socle {
+  position: absolute;
+  left: calc(30px + var(--cx) - 10vh);
+  top: calc(30px + 48.3vh);
+  width: 20vh;
+  height: 3.4vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(var(--cyan), 0.55), rgba(var(--cyan), 0.08) 60%, transparent 72%);
+  box-shadow: inset 0 0 0 2px rgba(var(--cyan), 0.3);
+}
+
+/* ---------- La cour ---------- */
+
+.tp-sol {
+  position: absolute;
+  inset: calc(30px + 50vh) 0 0 0;
+  background:
+    linear-gradient(90deg, transparent 8vw, rgba(230, 221, 208, 0.08) 8vw 8.3vw, transparent 8.3vw),
+    linear-gradient(#1b1a1f, #121113);
+}
+
+/* Élève dans la file : il avance vers le portail, puis disparaît dans un éclair */
+.tp-eleve {
+  position: absolute;
+  left: calc(30px + var(--cx) - var(--file) - 1.5vh);
+  top: calc(30px + 45vh);
+  width: 3vh;
+  height: 5vh;
+  border-radius: 1.2vh 1.2vh 0 0;
+  background: var(--silhouette);
+  box-shadow: 0 0 0 1px rgba(var(--cyan), 0.2);
+  transform-origin: 50% 100%;
+  animation: tp-file 8s linear infinite paused;
+}
+
+.tp-eleve::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.3vh);
+  width: 2.3vh;
+  height: 2.3vh;
+  margin-left: -1.15vh;
+  border-radius: 50%;
+  background: var(--silhouette);
+  box-shadow: 0 0 0 1px rgba(var(--cyan), 0.2);
+}
+
+/* Colonne de lumière quand il se téléporte (synchronisée avec sa marche) */
+.tp-eleve::after {
+  content: "";
+  position: absolute;
+  left: -1.2vh;
+  right: -1.2vh;
+  bottom: 0;
+  height: 14vh;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(to top, rgba(220, 250, 255, 0.95), rgba(var(--cyan), 0.4) 60%, transparent);
+  opacity: 0;
+  animation: tp-faisceau 8s linear infinite;
+  animation-delay: inherit;
+  animation-play-state: inherit;
+}
+
+/* Socles d'envoi d'objets */
+.tp-pad {
+  position: absolute;
+  top: calc(30px + 49vh);
+  width: 4vw;
+  height: 1.4vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(var(--cyan), 0.5), rgba(var(--cyan), 0.1) 70%);
+  box-shadow: 0 0 0 1px rgba(var(--cyan), 0.4);
+}
+
+.tp-pad-1 {
+  left: calc(30px + var(--cx) + 4.5vw);
+}
+
+.tp-pad-2 {
+  left: calc(30px + var(--cx) + 9vw);
+}
+
+.tp-colis {
+  position: absolute;
+  left: calc(30px + var(--cx) + 5.7vw);
+  top: calc(30px + 49.6vh - 2.6vh);
+  width: 1.6vw;
+  height: 2.6vh;
+  background: linear-gradient(#a07c4e, #7d5f3a);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.25);
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+
+/* La dernière élève (un peu plus petite, avec une queue de cheval) */
+.tp-derniere {
+  position: absolute;
+  left: calc(30px + var(--cx) - 1.3vh);
+  top: calc(30px + 45.8vh);
+  width: 2.6vh;
+  height: 4.2vh;
+  border-radius: 1vh 1vh 0 0;
+  background: var(--silhouette);
+  box-shadow: 0 0 0 1px rgba(var(--or), 0.35);
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+
+.tp-derniere::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.3vh);
+  width: 2vh;
+  height: 2vh;
+  margin-left: -1vh;
+  border-radius: 50%;
+  background: var(--silhouette);
+  box-shadow:
+    0 0 0 1px rgba(var(--or), 0.35),
+    1.3vh 0.4vh 0 -0.4vh var(--silhouette);
+}
+
+.tp-eclair {
+  position: absolute;
+  left: calc(30px + var(--cx) - 8vh);
+  top: calc(30px + 26vh);
+  width: 16vh;
+  height: 26vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(240, 252, 255, 0.95), rgba(var(--cyan), 0.4) 45%, transparent 70%);
+  opacity: 0;
+}
+
+/* La lettre oubliée par terre */
+.tp-lettre {
+  position: absolute;
+  left: calc(30px + var(--cx) + 2.4vh);
+  top: calc(30px + 49.1vh);
+  width: 2.2vh;
+  height: 1.4vh;
+  background: #efe9dc;
+  box-shadow: 0 0 6px rgba(var(--or), 0.6);
+  rotate: -12deg;
+  opacity: 0;
+}
+
+/* ---------- Panneaux d'information ---------- */
+
+/* Fiches scotchées du bilan (allure dans fiche-note.css) : ici, seulement la place et l'apparition */
+.tp-panneau {
+  left: calc(30px + 6vw);
+  top: calc(30px + 37vh);
+  font-size: clamp(14px, 1.2vw, 19px);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+
+.tp-panneau.tp-actif {
+  opacity: 1;
+  transform: none;
+}
+
+.tp-vignette {
+  background:
+    linear-gradient(to bottom, rgba(20, 18, 16, 0.45), transparent 25%),
+    linear-gradient(to top, rgba(20, 18, 16, 0.85), transparent 40%),
+    radial-gradient(ellipse at 55% 40%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* ---------- Le décor suit le récit ---------- */
+
+/* Étape 0 : la sonnerie */
+.tp-decor[data-etape="0"] .tp-cloche {
+  animation: tp-sonne 0.25s ease-in-out infinite alternate;
+}
+
+.tp-decor[data-etape="0"] .tp-dring {
+  opacity: 1;
+}
+
+/* À partir de l'étape 1 : le portail est allumé */
+.tp-decor:not([data-etape="0"]) .tp-vortex {
+  opacity: 1;
+}
+
+.tp-decor:not([data-etape="0"]) .tp-anneau {
+  opacity: 1;
+}
+
+/* Étape 1 : un colis passe d'un socle à l'autre */
+.tp-decor[data-etape="1"] .tp-colis {
+  animation: tp-colis 4s ease-in-out infinite;
+}
+
+/* Étapes 2 et 3 : la file avance, chacun se téléporte et réapparaît en ville */
+.tp-decor[data-etape="2"] .tp-eleve,
+.tp-decor[data-etape="3"] .tp-eleve {
+  animation-play-state: running;
+}
+
+.tp-decor[data-etape="2"] .tp-arrivee,
+.tp-decor[data-etape="3"] .tp-arrivee {
+  animation: tp-arrivee 8s linear infinite;
+}
+
+/* Étape 4 : il ne reste que la dernière élève */
+.tp-decor[data-etape="4"] .tp-eleve {
+  visibility: hidden;
+}
+
+.tp-decor[data-etape="4"] .tp-derniere {
+  animation: tp-derniere 7s ease-in-out 0.6s both;
+}
+
+.tp-decor[data-etape="4"] .tp-eclair {
+  animation: tp-eclair 7s linear 0.6s both;
+}
+
+.tp-decor[data-etape="4"] .tp-lettre {
+  animation: tp-lettre 7s linear 0.6s both;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes tp-scintille {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes tp-tourne {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes tp-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes tp-sonne {
+  from {
+    rotate: -18deg;
+  }
+  to {
+    rotate: 18deg;
+  }
+}
+
+@keyframes tp-file {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+    scale: 1;
+  }
+  6%,
+  84% {
+    opacity: 1;
+  }
+  86% {
+    translate: var(--file) 0;
+    scale: 1;
+  }
+  90% {
+    translate: var(--file) 0;
+    opacity: 0;
+    scale: 0.4 1.5;
+  }
+  100% {
+    translate: var(--file) 0;
+    opacity: 0;
+  }
+}
+
+@keyframes tp-faisceau {
+  0%,
+  84% {
+    opacity: 0;
+  }
+  88% {
+    opacity: 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tp-arrivee {
+  0%,
+  88% {
+    opacity: 0;
+    scale: 1 0.3;
+  }
+  92% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1 1;
+  }
+}
+
+@keyframes tp-colis {
+  0%,
+  35% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  42% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.4 1.6;
+  }
+  48% {
+    opacity: 0;
+    translate: 4.5vw 0;
+    scale: 0.4 1.6;
+  }
+  55%,
+  85% {
+    opacity: 1;
+    translate: 4.5vw 0;
+    scale: 1;
+  }
+  92% {
+    opacity: 0;
+    translate: 4.5vw 0;
+    scale: 0.4 1.6;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+/* La dernière élève : signe de la main, départ, retour pour la lettre, nouveau départ */
+@keyframes tp-derniere {
+  0% {
+    opacity: 0;
+    scale: 1;
+  }
+  5%,
+  18% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  9%,
+  13% {
+    translate: 0 -0.8vh;
+  }
+  11%,
+  15% {
+    translate: 0 0;
+  }
+  22% {
+    opacity: 0;
+    scale: 0.4 1.5;
+  }
+  48% {
+    opacity: 0;
+    scale: 0.4 1.5;
+  }
+  52%,
+  66% {
+    opacity: 1;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 0.4 1.5;
+  }
+}
+
+@keyframes tp-eclair {
+  0%,
+  17%,
+  26%,
+  46%,
+  56%,
+  65%,
+  74%,
+  100% {
+    opacity: 0;
+  }
+  21%,
+  51%,
+  69% {
+    opacity: 1;
+  }
+}
+
+@keyframes tp-lettre {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  23%,
+  58% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Sur mobile : le portail se décale, l'école et les socles à colis disparaissent */
+@media (max-width: 767px) {
+  .tp-decor {
+    --cx: 46vw;
+    --file: 30vw;
+  }
+
+  .tp-ecole,
+  .tp-pad,
+  .tp-colis {
+    display: none;
+  }
+
+  .tp-panneau {
+    top: calc(30px + 30vh);
+    width: 62vw;
+  }
+}
+
+/* Pour les visiteurs qui demandent moins d'animations : décor immobile */
+@media (prefers-reduced-motion: reduce) {
+  .tp-decor *,
+  .tp-decor *::before,
+  .tp-decor *::after,
+  .tp-decor[data-etape] .tp-derniere,
+  .tp-decor[data-etape] .tp-eclair,
+  .tp-decor[data-etape] .tp-lettre,
+  .tp-decor[data-etape] .tp-arrivee,
+  .tp-decor[data-etape] .tp-colis {
+    animation: none !important;
+  }
+
+  .tp-couche {
+    transform: none;
+  }
+}
