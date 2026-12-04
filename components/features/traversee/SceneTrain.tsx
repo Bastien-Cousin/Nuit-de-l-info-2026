@@ -7,6 +7,7 @@ import { CHAPITRES } from "@/lib/chapitres";
 import { ETAPES, ETAPE_CENSURE, SECRETS, TRAIN, UI, type Langue } from "@/lib/train";
 import Dialogue from "../chapitre/Dialogue";
 import DecorTrain from "./DecorTrain";
+import JeuPingu from "./JeuPingu";
 import PanneauGare from "./PanneauGare";
 import "../chapitre/decors/fiche-note.css";
 import "./scene-train.css";
@@ -34,7 +35,6 @@ function Scene({ suite }: SceneTrainProps) {
   const [etape, setEtape] = useState(0);
   const e = ETAPES[etape];
   const langue = e.langue;
-  const autre: Langue = langue === "fr" ? "en" : "fr";
 
   // Toute la page suit la traversée : mode sombre dans le tunnel, langue, tremblements
   useEffect(() => {
@@ -94,25 +94,7 @@ function Scene({ suite }: SceneTrainProps) {
         <Carnet etape={etape} langue={langue} censure={etape >= ETAPE_CENSURE} />
       )}
 
-      {/* Pause en famille : le mini-jeu */}
-      {etape === ETAPE_JEU && (
-        <section className="trn-jeu" aria-labelledby="trn-jeu-titre" lang={langue}>
-          <p className="trn-jeu-entete">
-            <span aria-hidden="true">🎲</span> {UI.jeuTitre[langue]}
-            <span lang={autre} className="trn-jeu-traduction">
-              {UI.jeuTitre[autre]}
-            </span>
-          </p>
-          <h2 id="trn-jeu-titre" className="trn-jeu-titre">
-            ???
-          </h2>
-          <p className="trn-jeu-texte">{UI.jeuTexte[langue]}</p>
-          {/* TODO : brancher le mini-jeu ici (le bouton ne fait rien pour l'instant) */}
-          <button type="button" className="trn-jeu-bouton">
-            ▶ {UI.jeuBouton[langue]}
-          </button>
-        </section>
-      )}
+      <JeuPingu langue={langue} enPause={etape === ETAPE_JEU} />
 
       {/* Boîte de dialogue, au-dessus du footer */}
       <div className="absolute right-[max(5vw,20px)] bottom-[calc(48px+3vh)] left-[max(5vw,20px)] z-20 md:right-auto md:w-[min(62vw,960px)]">

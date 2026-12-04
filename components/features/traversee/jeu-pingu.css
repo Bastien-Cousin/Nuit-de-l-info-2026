@@ -1,0 +1,214 @@
+.trn-jeu .trn-jeu-titre {
+  font-size: clamp(18px, 2vw, 29px);
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+}
+
+.pingu-jeu {
+  --pingu-texte: #f0e2c9;
+  --pingu-or: #f2c67b;
+  --pingu-bordure: #617683;
+  position: fixed;
+  inset: 0;
+  width: min(660px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(14px, 3vw, 26px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--pingu-or);
+  border-radius: 6px;
+  background: #121b22;
+  color: var(--pingu-texte);
+  box-shadow: 0 16px 70px #000b;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.pingu-jeu::backdrop {
+  background: #07090bd9;
+}
+
+.pingu-entete,
+.pingu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.pingu-titre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pingu-titre h2 {
+  color: var(--pingu-or);
+  font-family: var(--font-special-elite), monospace;
+  font-size: clamp(20px, 4vw, 27px);
+  line-height: 1.15;
+}
+
+.pingu-mascotte {
+  display: grid;
+  flex: 0 0 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--pingu-texte);
+}
+
+.pingu-mascotte > * {
+  grid-area: 1 / 1;
+}
+
+.pingu-mascotte img {
+  width: auto;
+  height: 28px;
+  padding-inline: 2px;
+  background: var(--pingu-texte);
+}
+
+.pingu-entete {
+  margin-bottom: 12px;
+}
+
+.pingu-regle {
+  margin-top: 4px;
+  color: #b7c8d3;
+}
+
+.pingu-vestiaire {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(5px, 1.6vw, 10px);
+  margin-block: 14px;
+  padding: clamp(5px, 1vw, 10px);
+  border: 1px solid var(--pingu-bordure);
+  border-radius: 4px;
+  background: #0c151c;
+}
+
+.pingu-casier {
+  position: relative;
+  width: 100%;
+  height: clamp(92px, 14dvh, 108px);
+  border: 1px solid var(--pingu-bordure);
+  border-radius: 4px;
+  background: linear-gradient(150deg, #324a59, #233642);
+}
+
+.pingu-casier summary {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  padding: 8px 3px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pingu-casier summary::-webkit-details-marker {
+  display: none;
+}
+
+.pingu-casier summary span {
+  display: grid;
+  width: 23px;
+  height: 20px;
+  place-items: center;
+  border-radius: 3px;
+  background: #17252f;
+  color: var(--pingu-or);
+  font: 600 12px var(--font-geist-mono), monospace;
+}
+
+.pingu-casier:not([open]) summary::after {
+  width: min(36px, 55%);
+  height: 17px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(#16242e 0 2px, transparent 2px 6px);
+  content: "";
+}
+
+.pingu-casier:not([open]):hover {
+  border-color: var(--pingu-or);
+}
+
+.pingu-casier[open] {
+  border-color: var(--pingu-or);
+  background: #1b2c37;
+}
+
+.pingu-casier[data-trouve] {
+  border-color: #9dcaaa;
+  background: #203728;
+}
+
+.pingu-casier[data-trouve] summary {
+  cursor: default;
+}
+
+.pingu-objet {
+  position: absolute;
+  inset: 32px 1px 5px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: clamp(10px, 2.8vw, 14px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.pingu-objet [data-icone] {
+  font-size: clamp(22px, 6vw, 42px);
+  line-height: 1;
+}
+
+.pingu-jeu[lang="en"] [data-objet-fr],
+.pingu-jeu:not([lang="en"]) [data-objet-en] {
+  display: none;
+}
+
+.pingu-jeu :is(button, summary):focus-visible {
+  outline: 2px solid var(--pingu-or);
+  outline-offset: 2px;
+}
+
+.pingu-jeu button {
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--pingu-bordure);
+  border-radius: 4px;
+  background: #233642;
+  cursor: pointer;
+}
+
+.pingu-jeu button:hover {
+  border-color: var(--pingu-or);
+  background: #3f3423;
+}
+
+.pingu-resultat {
+  flex: 1 1 220px;
+}
+
+.pingu-score,
+.pingu-etat {
+  display: block;
+}
+
+.pingu-score {
+  color: var(--pingu-or);
+  font-weight: 600;
+}
+
+.pingu-etat {
+  min-height: 1.45em;
+}
