@@ -1,0 +1,141 @@
+/* Page « Choisir le chapitre » : une fenêtre par chapitre (classes en fc-).
+   Chaque fenêtre montre le ciel du chapitre, la ville en ombre chinoise et l'année. */
+
+.fc-fenetre {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 7px solid #3a3229;
+  border-radius: 3px;
+  background: linear-gradient(var(--ciel-haut), var(--ciel-bas));
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 0 28px rgba(0, 0, 0, 0.45),
+    0 14px 26px rgba(0, 0, 0, 0.45);
+  transition:
+    border-color 0.3s,
+    translate 0.3s,
+    box-shadow 0.3s;
+}
+
+/* Rebord de la fenêtre et reflet sur la vitre */
+.fc-fenetre::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0 18%, transparent 18% 30%, rgba(255, 255, 255, 0.06) 30% 36%, transparent 36%);
+  pointer-events: none;
+}
+
+.fc-fenetre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(10, 8, 6, 0.28);
+  transition: opacity 0.3s;
+}
+
+.fc-etoile {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.8;
+}
+
+.fc-astre {
+  position: absolute;
+  right: 18%;
+  top: 16%;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--astre);
+  box-shadow: 0 0 24px 6px color-mix(in srgb, var(--astre) 45%, transparent);
+}
+
+/* La ville en ombre chinoise, en bas de la fenêtre */
+.fc-ville {
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  background: var(--ville);
+  clip-path: polygon(
+    0 100%, 0 46%, 8% 46%, 8% 30%, 17% 30%, 17% 52%, 24% 52%, 24% 18%, 33% 18%, 33% 40%, 41% 40%, 41% 58%,
+    49% 58%, 49% 26%, 54% 26%, 54% 8%, 58% 8%, 58% 26%, 63% 26%, 63% 48%, 72% 48%, 72% 34%, 80% 34%, 80% 54%,
+    88% 54%, 88% 24%, 95% 24%, 95% 44%, 100% 44%, 100% 100%
+  );
+}
+
+.fc-annee {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  /* Devant les montants, pour que l'année reste lisible */
+  z-index: 5;
+  translate: -50% 0;
+  font-family: var(--font-special-elite), monospace;
+  font-size: clamp(20px, 2.1vw, 32px);
+  letter-spacing: 0.08em;
+  color: #e6ddd0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+/* Montants de la fenêtre */
+.fc-montant {
+  position: absolute;
+  z-index: 4;
+  background: #3a3229;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.fc-montant-v {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  translate: -50% 0;
+}
+
+.fc-montant-h {
+  left: 0;
+  right: 0;
+  top: 42%;
+  height: 5px;
+}
+
+/* Au survol : la fenêtre s'allume et le cadre prend la couleur laiton */
+.fc-lien:hover .fc-fenetre,
+.fc-lien:focus-visible .fc-fenetre {
+  border-color: var(--accent);
+  translate: 0 -4px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 0 28px rgba(0, 0, 0, 0.3),
+    0 18px 32px rgba(0, 0, 0, 0.55),
+    0 0 24px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.fc-lien:hover .fc-fenetre::after,
+.fc-lien:focus-visible .fc-fenetre::after {
+  opacity: 0;
+}
+
+.fc-lien:hover .fc-montant,
+.fc-lien:focus-visible .fc-montant {
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-fenetre {
+    transition: none;
+  }
+
+  .fc-lien:hover .fc-fenetre,
+  .fc-lien:focus-visible .fc-fenetre {
+    translate: none;
+  }
+}
