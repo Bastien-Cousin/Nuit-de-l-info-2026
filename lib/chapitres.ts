@@ -174,12 +174,6 @@ export const CHAPITRES: Chapitre[] = [
   },
 ];
 
-// Chapitre qui suit dans l'ordre du récit (fonctionne même s'il manque un numéro)
-export function chapitreSuivant(numero: number) {
-  const i = CHAPITRES.findIndex((c) => c.numero === numero);
-  return i === -1 ? undefined : CHAPITRES[i + 1];
-}
-
 export function trouverChapitre(numero: string | number) {
   return CHAPITRES.find((c) => String(c.numero) === String(numero));
 }

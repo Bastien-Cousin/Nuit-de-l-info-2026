@@ -8,16 +8,13 @@ import "./decor-ecole.css";
 // Le tableau raconte ce qui se passe (étape choisie par DecorTravailEcole.tsx) :
 //   0. le vieil emploi du temps à la craie : maths, français, histoire, anglais ;
 //   1. le tableau devient un écran et toutes les heures deviennent « promptage » ;
-//   2. une élève demande à quoi servent les autres matières : l'IA sait, et il n'y a plus de travail ;
+//   2. une élève demande à quoi servent les autres matières (sa bulle suffit : le tableau ne change pas) ;
 //   3. le rescapé écrit une lettre à la main, la classe se tourne vers lui, toute réchauffée.
 
 const TABLEAU: { titre: string; lignes: string[] }[] = [
   { titre: "Lundi", lignes: ["8 h · Maths", "9 h · Français", "10 h · Histoire", "11 h · Anglais"] },
   { titre: "Lundi", lignes: ["8 h · Promptage", "9 h · Promptage", "10 h · Promptage", "11 h · Promptage"] },
-  {
-    titre: "Ça sert à quoi ?",
-    lignes: ["Maths → l'IA sait", "Histoire → l'IA sait", "Orthographe → l'IA sait", "Travail → y en a plus"],
-  },
+  { titre: "Lundi", lignes: ["8 h · Promptage", "9 h · Promptage", "10 h · Promptage", "11 h · Promptage"] },
   { titre: "Lundi", lignes: ["8 h · Promptage", "9 h · Promptage", "10 h · Promptage", "11 h · ✉ lettre à la main"] },
 ];
 
@@ -56,11 +53,12 @@ export default function DecorEcole({ etape }: { etape: number }) {
       {/* 2. Le tableau : à la craie au début, puis écran d'IA */}
       <div className="ec-couche" style={profondeur(8)}>
         <div className="ec-tableau">
-          <p key={`t${etape}`} className="ec-titre ec-craie">
+          {/* key : seule une ligne qui change se réécrit à la craie */}
+          <p key={tableau.titre} className="ec-titre ec-craie">
             {tableau.titre}
           </p>
           {tableau.lignes.map((l, i) => (
-            <p key={`${etape}-${i}`} className="ec-craie" style={{ animationDelay: `${0.15 + i * 0.22}s` }}>
+            <p key={`${i}-${l}`} className="ec-craie" style={{ animationDelay: `${0.15 + i * 0.22}s` }}>
               {l}
             </p>
           ))}

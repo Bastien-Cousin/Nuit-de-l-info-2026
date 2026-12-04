@@ -64,7 +64,7 @@ export default function Header() {
           </span>
         </p>
         <p className="mt-[clamp(14px,2.4vh,26px)] max-w-[34ch] border-l-2 border-accent/60 pl-3 text-[clamp(11px,0.95vw,14px)] leading-relaxed tracking-[0.2em] whitespace-normal text-foreground/65 uppercase">
-          Vingt ans d&apos;avenir. Une seule mémoire qui s&apos;efface.
+          Ce que l&apos;IA fera de nous, je l&apos;ai vu.
         </p>
       </div>
 

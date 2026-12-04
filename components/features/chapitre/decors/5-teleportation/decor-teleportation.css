@@ -87,10 +87,8 @@
   top: calc(30px + 39vh);
   width: calc(30px + 28vw);
   height: 11vh;
-  background:
-    repeating-linear-gradient(90deg, rgba(var(--or), 0.35) 0 3vw, transparent 3vw 4vw) 0 30% / 100% 30% no-repeat,
-    linear-gradient(#211b16, #191410);
-  border-top: 6px solid #2c241c;
+  background: linear-gradient(#1d1814, #16120f);
+  border-top: 6px solid #2a221b;
 }
 
 .tp-porte {
@@ -131,22 +129,25 @@
 
 /* ---------- Le portail ---------- */
 
+/* L'ovale lumineux, au cœur de l'arche */
 .tp-portail {
   position: absolute;
   left: calc(30px + var(--cx) - 6vh);
   top: calc(30px + 27vh);
   width: 12vh;
   height: 22vh;
-  border-radius: 50%;
+  border-radius: 50% 50% 46% 46%;
+  overflow: hidden;
 }
 
-/* Tourbillon : un grand cercle qui tourne, vu à travers l'ovale du portail */
+/* Tourbillon : un grand cercle qui tourne, vu à travers l'ovale */
 .tp-vortex {
   position: absolute;
-  inset: 5%;
-  border-radius: 50%;
+  inset: 0;
+  border-radius: inherit;
   overflow: hidden;
-  opacity: 0.15;
+  background: radial-gradient(ellipse at 50% 60%, rgba(220, 250, 255, 0.5), transparent 55%);
+  opacity: 0.12;
   transition: opacity 1.2s ease;
 }
 
@@ -156,45 +157,125 @@
   inset: -30% -60%;
   border-radius: 50%;
   background: conic-gradient(
-    rgba(var(--cyan), 0.7),
-    rgba(var(--violet), 0.15),
-    rgba(var(--cyan), 0.5),
-    rgba(var(--violet), 0.6),
-    rgba(var(--cyan), 0.1),
-    rgba(var(--cyan), 0.7)
+    rgba(var(--cyan), 0.75),
+    rgba(var(--violet), 0.2),
+    rgba(var(--cyan), 0.55),
+    rgba(var(--violet), 0.65),
+    rgba(var(--cyan), 0.15),
+    rgba(var(--cyan), 0.75)
   );
+  mix-blend-mode: screen;
   animation: tp-tourne 3s linear infinite;
+}
+
+/* Particules de lumière qui montent dans le portail */
+.tp-particule {
+  position: absolute;
+  bottom: 4%;
+  width: 0.5vh;
+  height: 0.5vh;
+  border-radius: 50%;
+  background: #e8fbff;
+  box-shadow: 0 0 6px rgba(var(--cyan), 0.9);
+  opacity: 0;
 }
 
 .tp-anneau {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  border: 3px solid rgba(var(--cyan), 0.85);
+  border-radius: inherit;
+  border: 2px solid rgba(var(--cyan), 0.85);
   box-shadow:
     0 0 18px rgba(var(--cyan), 0.6),
-    inset 0 0 18px rgba(var(--cyan), 0.4);
-  opacity: 0.4;
+    inset 0 0 22px rgba(var(--cyan), 0.45);
+  opacity: 0.35;
   transition: opacity 1.2s ease;
 }
 
-.tp-anneau-2 {
-  inset: -8%;
-  border: 1px dashed rgba(var(--violet), 0.6);
-  box-shadow: none;
-  animation: tp-pulse 2s ease-in-out infinite;
+/* L'arche en métal qui tient le portail : deux piliers et un arc, avec des liserés lumineux */
+.tp-arche {
+  position: absolute;
+  left: calc(30px + var(--cx) - 9vh);
+  top: calc(30px + 23.5vh);
+  width: 18vh;
+  height: 25.5vh;
+  border: 1.6vh solid #2a2e38;
+  border-bottom: 0;
+  border-radius: 9vh 9vh 0 0;
+  background: transparent;
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--cyan), 0.25),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 0 26px rgba(var(--cyan), 0.08);
+  transition: box-shadow 1.2s ease;
 }
 
-/* Plateforme lumineuse sous le portail */
+/* Reflet du métal sur l'arche */
+.tp-arche::before {
+  content: "";
+  position: absolute;
+  inset: -1.6vh -1.6vh 0;
+  border-radius: inherit;
+  border: 1.6vh solid transparent;
+  border-bottom: 0;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.1), transparent 30%, transparent 70%, rgba(255, 255, 255, 0.06))
+    border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0) border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Voyant en haut de l'arche : rouge au repos, vert quand le portail est prêt */
+.tp-voyant {
+  position: absolute;
+  left: 50%;
+  top: -1.25vh;
+  width: 0.9vh;
+  height: 0.9vh;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: #ff5a46;
+  box-shadow: 0 0 8px rgba(255, 90, 70, 0.9);
+  transition:
+    background-color 0.6s ease,
+    box-shadow 0.6s ease;
+}
+
+/* Petite plaque sur le pilier gauche */
+.tp-plaque {
+  position: absolute;
+  left: -1.6vh;
+  bottom: 3vh;
+  width: 1.6vh;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.95vh;
+  letter-spacing: 0.25em;
+  line-height: 1.6vh;
+  text-align: center;
+  text-transform: uppercase;
+  color: rgba(var(--cyan), 0.55);
+}
+
+/* Plateforme sous le portail : un disque de métal cerclé de lumière */
 .tp-socle {
   position: absolute;
-  left: calc(30px + var(--cx) - 10vh);
-  top: calc(30px + 48.3vh);
-  width: 20vh;
-  height: 3.4vh;
+  left: calc(30px + var(--cx) - 12vh);
+  top: calc(30px + 47.6vh);
+  width: 24vh;
+  height: 4vh;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(var(--cyan), 0.55), rgba(var(--cyan), 0.08) 60%, transparent 72%);
-  box-shadow: inset 0 0 0 2px rgba(var(--cyan), 0.3);
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(var(--cyan), 0.35), transparent 60%),
+    linear-gradient(#2a2e38, #16181e);
+  box-shadow:
+    0 0 0 2px rgba(var(--cyan), 0.35),
+    0 6px 0 #0d0e12,
+    0 0 30px rgba(var(--cyan), 0.15);
+  transition: box-shadow 1.2s ease;
 }
 
 /* ---------- La cour ---------- */
@@ -202,9 +283,7 @@
 .tp-sol {
   position: absolute;
   inset: calc(30px + 50vh) 0 0 0;
-  background:
-    linear-gradient(90deg, transparent 8vw, rgba(230, 221, 208, 0.08) 8vw 8.3vw, transparent 8.3vw),
-    linear-gradient(#1b1a1f, #121113);
+  background: linear-gradient(#1b1a1f, #121113);
 }
 
 /* Élève dans la file : il avance vers le portail, puis disparaît dans un éclair */
@@ -336,10 +415,9 @@
 
 /* ---------- Panneaux d'information ---------- */
 
-/* Fiches scotchées du bilan (allure dans fiche-note.css) : ici, seulement la place et l'apparition */
+/* Fiches scotchées (allure dans fiche-note.css) : ici, seulement la place et l'apparition.
+   Elles sont à droite, en haut, chacune à son endroit. */
 .tp-panneau {
-  left: calc(30px + 6vw);
-  top: calc(30px + 37vh);
   font-size: clamp(14px, 1.2vw, 19px);
   opacity: 0;
   transform: translateY(10px);
@@ -351,6 +429,20 @@
 .tp-panneau.tp-actif {
   opacity: 1;
   transform: none;
+}
+
+/* Étape 1 : la fiche des envois, en haut à droite, au-dessus des socles à colis */
+.tp-panneau-1 {
+  --incline: 3deg;
+  left: calc(30px + 61vw);
+  top: calc(30px + 5vh);
+}
+
+/* Étape 3 : le bilan des trajets, plus à gauche, au-dessus du portail */
+.tp-panneau-3 {
+  --incline: -2.5deg;
+  left: calc(30px + 46vw);
+  top: calc(30px + 3.5vh);
 }
 
 .tp-vignette {
@@ -378,6 +470,29 @@
 
 .tp-decor:not([data-etape="0"]) .tp-anneau {
   opacity: 1;
+}
+
+.tp-decor:not([data-etape="0"]) .tp-particule {
+  animation: tp-monte 2.4s ease-in infinite;
+}
+
+.tp-decor:not([data-etape="0"]) .tp-voyant {
+  background: #6dffa8;
+  box-shadow: 0 0 10px rgba(109, 255, 168, 0.9);
+}
+
+.tp-decor:not([data-etape="0"]) .tp-arche {
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--cyan), 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(var(--cyan), 0.25);
+}
+
+.tp-decor:not([data-etape="0"]) .tp-socle {
+  box-shadow:
+    0 0 0 2px rgba(var(--cyan), 0.7),
+    0 6px 0 #0d0e12,
+    0 0 40px rgba(var(--cyan), 0.35);
 }
 
 /* Étape 1 : un colis passe d'un socle à l'autre */
@@ -427,9 +542,17 @@
   }
 }
 
-@keyframes tp-pulse {
-  50% {
-    opacity: 0.3;
+@keyframes tp-monte {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 -18vh;
+    opacity: 0;
   }
 }
 
@@ -616,9 +739,18 @@
     display: none;
   }
 
-  .tp-panneau {
+  .tp-panneau-1,
+  .tp-panneau-3 {
+    left: auto;
+    right: calc(30px + 5vw);
     top: calc(30px + 30vh);
     width: 62vw;
+    white-space: normal;
+  }
+
+  .tp-panneau-3 {
+    right: calc(30px + 12vw);
+    top: calc(30px + 27vh);
   }
 }
 

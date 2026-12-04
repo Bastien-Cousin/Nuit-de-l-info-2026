@@ -1,0 +1,27 @@
+/* Effets des réglages de la page /options (voir lib/options.ts). */
+
+/* Animations réduites : tout ce qui bouge s'arrête net sur son état final.
+   Coupe aussi les secousses du train et les clignotements. */
+html[data-animations="reduites"] *,
+html[data-animations="reduites"] *::before,
+html[data-animations="reduites"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* Texte plus grand : toute la page grandit un peu, et la boîte de dialogue davantage */
+html[data-texte="grand"] {
+  font-size: 112.5%;
+}
+
+html[data-texte="grand"] .dialogue-texte {
+  font-size: clamp(19px, 1.7vw, 27px);
+}
+
+html[data-texte="grand"] .dialogue-sous-titre {
+  font-size: clamp(15px, 1.25vw, 19px);
+}
