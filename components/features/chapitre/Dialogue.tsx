@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Emotion } from "@/lib/chapitres";
+import { FACTEUR_VITESSE, useOptions } from "@/lib/options";
 import type { Langue } from "@/lib/train";
 
 type DialogueProps = {
@@ -78,6 +79,8 @@ export default function Dialogue({
   centree = false,
 }: DialogueProps) {
   const t = TEXTES[langue];
+  // Vitesse d'écriture choisie dans la page Options
+  const facteur = FACTEUR_VITESSE[useOptions().vitesse];
   const [index, setIndex] = useState(0);
   const [tape, setTape] = useState(0);
 
@@ -88,15 +91,16 @@ export default function Dialogue({
   // Machine à écrire : une lettre après l'autre, avec une petite pause sur la ponctuation
   useEffect(() => {
     if (!enCours) return;
-    const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // D'un coup si l'appareil demande moins d'animations, ou si la vitesse choisie est « instantanée »
+    const dUnCoup = facteur === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const lettre = replique[tape];
     const pause = ".…!?".includes(lettre) ? 9 : ",:;".includes(lettre) ? 5 : 1;
     const id = window.setTimeout(
-      () => setTape(reduit ? replique.length : tape + 1),
-      reduit ? 0 : VITESSE[emotion] * pause,
+      () => setTape(dUnCoup ? replique.length : tape + 1),
+      dUnCoup ? 0 : VITESSE[emotion] * pause * facteur,
     );
     return () => window.clearTimeout(id);
-  }, [enCours, replique, tape, emotion]);
+  }, [enCours, replique, tape, emotion, facteur]);
 
   const aller = (i: number) => {
     setIndex(i);
@@ -151,7 +155,7 @@ export default function Dialogue({
         aria-label={enCours ? t.tout : t.suivante}
         className={`block min-h-[clamp(80px,12vh,120px)] w-full cursor-pointer outline-none ${centree ? "text-center" : "text-left"}`}
       >
-        <span aria-hidden="true" className="font-titre text-[clamp(16px,1.35vw,21px)] leading-[1.65] text-foreground/90">
+        <span aria-hidden="true" className="dialogue-texte font-titre text-[clamp(16px,1.35vw,21px)] leading-[1.65] text-foreground/90">
           {replique.slice(0, tape)}
           <span className={`curseur ml-0.5 inline-block h-[1.1em] w-[0.5em] translate-y-[0.2em] bg-accent/80 ${enCours ? "" : "opacity-0"}`} />
         </span>
@@ -159,7 +163,7 @@ export default function Dialogue({
         {sousTitres?.[index] && (
           <span
             lang={langue === "fr" ? "en" : "fr"}
-            className={`mt-2 block text-[clamp(13px,1vw,16px)] text-foreground/55 italic transition-opacity duration-500 ${enCours ? "opacity-0" : "opacity-100"}`}
+            className={`dialogue-sous-titre mt-2 block text-[clamp(13px,1vw,16px)] text-foreground/55 italic transition-opacity duration-500 ${enCours ? "opacity-0" : "opacity-100"}`}
           >
             {sousTitres[index]}
           </span>
