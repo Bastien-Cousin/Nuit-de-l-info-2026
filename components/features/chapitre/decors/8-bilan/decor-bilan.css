@@ -1,0 +1,444 @@
+/* Décor du chapitre 8 (DecorBilan.tsx) : le bilan, dans la salle de l'IUT au lever du jour.
+   Toutes les classes commencent par bl- pour éviter les conflits.
+   L'état vient des attributs posés sur .bl-decor : data-question (dès l'étape 3), data-aube (dès 4),
+   data-conseils (dès 5), data-lever (étape 6). */
+
+.bl-decor {
+  --px: 0;
+  --py: 0;
+  --jour: 255, 205, 140;
+}
+
+/* Chaque couche bouge selon la souris et sa profondeur (--p) */
+.bl-couche {
+  position: absolute;
+  inset: -30px;
+  transform: translate3d(calc(var(--px) * var(--p) * -1), calc(var(--py) * var(--p) * -1), 0);
+  transition: transform 0.6s ease-out;
+}
+
+/* ---------- Le mur et la fenêtre ---------- */
+
+.bl-mur {
+  background:
+    radial-gradient(ellipse 45% 55% at 50% 45%, rgba(var(--jour), 0), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 7vw, rgba(255, 255, 255, 0.015) 7vw 7.1vw),
+    linear-gradient(#15110e, #1d1915 60%, #110e0b);
+  transition: background 2s;
+}
+
+/* Au lever du jour, la lumière de la fenêtre éclaire le mur */
+.bl-decor[data-aube="true"] .bl-mur {
+  background:
+    radial-gradient(ellipse 45% 55% at 50% 45%, rgba(var(--jour), 0.12), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 7vw, rgba(255, 255, 255, 0.015) 7vw 7.1vw),
+    linear-gradient(#1b1611, #231d17 60%, #120f0c);
+}
+
+.bl-fenetre {
+  position: absolute;
+  left: calc(30px + 32vw);
+  top: calc(30px + 22vh);
+  width: 36vw;
+  height: 40vh;
+  overflow: hidden;
+  border: 1vh solid #2c2520;
+  box-shadow:
+    0 0 0 0.3vh #3d342c,
+    inset 0 0 30px rgba(0, 0, 0, 0.6);
+}
+
+.bl-ciel,
+.bl-ciel-aube,
+.bl-ciel-jour {
+  position: absolute;
+  inset: 0;
+  transition: opacity 2.2s ease;
+}
+
+.bl-ciel {
+  background: linear-gradient(#050814, #0d1630 60%, #1b2440);
+}
+
+.bl-ciel-aube {
+  background: linear-gradient(#1a2a4f, #5b4a6e 55%, #e0906a 92%);
+  opacity: 0;
+}
+
+.bl-ciel-jour {
+  background: linear-gradient(#3d78b0, #8fb9d8 55%, #f6cf94 92%);
+  opacity: 0;
+}
+
+.bl-decor[data-aube="true"] .bl-ciel-aube,
+.bl-decor[data-lever="true"] .bl-ciel-jour {
+  opacity: 1;
+}
+
+.bl-etoile {
+  position: absolute;
+  border-radius: 50%;
+  background: #f3ead9;
+  opacity: 0.7;
+  animation: bl-scintille 4s ease-in-out infinite;
+  transition: opacity 2s;
+}
+
+.bl-decor[data-aube="true"] .bl-etoile {
+  opacity: 0;
+}
+
+/* Le soleil se lève derrière la ville */
+.bl-soleil {
+  position: absolute;
+  /* À gauche de la fenêtre : le personnage, au centre, le cacherait */
+  left: 19%;
+  bottom: -22%;
+  width: 7vw;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d8, #ffd27a 55%, #ffab5a 75%);
+  box-shadow: 0 0 60px 20px rgba(var(--jour), 0.45);
+  transition: bottom 3s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.bl-decor[data-lever="true"] .bl-soleil {
+  bottom: 30%;
+}
+
+.bl-ville {
+  position: absolute;
+  inset: auto 0 0;
+  height: 48%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.bl-immeuble {
+  position: relative;
+  flex-shrink: 0;
+  background: #0b0d14;
+  transition: background 2.4s;
+}
+
+.bl-decor[data-lever="true"] .bl-immeuble {
+  background: #283040;
+}
+
+/* Fenêtres allumées : elles s'éteignent quand le jour est là */
+.bl-lumieres {
+  position: absolute;
+  inset: 12% 14% 20%;
+  background: radial-gradient(circle, rgba(255, 205, 120, 0.85) 0 1.3px, transparent 1.8px) 0 0 / 9px 11px;
+  transition: opacity 2.4s;
+}
+
+.bl-decor[data-lever="true"] .bl-lumieres {
+  opacity: 0.15;
+}
+
+.bl-montant {
+  position: absolute;
+  background: #2c2520;
+}
+
+.bl-montant-v {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 0.8vh;
+  translate: -50% 0;
+}
+
+.bl-montant-h {
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 0.8vh;
+}
+
+/* ---------- L'horloge ---------- */
+
+.bl-horloge {
+  position: absolute;
+  right: calc(30px + 5vw);
+  top: calc(30px + 5vh);
+  width: 8vh;
+  height: 8vh;
+  border: 0.5vh solid #3a3029;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from -1.5deg, #3a3029 0 3deg, transparent 3deg 30deg) center / 100% 100%,
+    radial-gradient(circle, #e9e1d2 0 62%, #d7cdb9 63%);
+  mask: radial-gradient(circle, #000 0 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Le cadran masque les graduations au centre */
+.bl-horloge::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: #e9e1d2;
+}
+
+.bl-aiguille {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  margin-left: -0.2vh;
+  width: 0.4vh;
+  border-radius: 0.2vh;
+  background: #1f1a16;
+  transform-origin: 50% 100%;
+  transition: rotate 1s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.bl-heures {
+  height: 26%;
+  rotate: 180deg;
+}
+
+.bl-minutes {
+  height: 40%;
+}
+
+/* ---------- Les tableaux en liège ---------- */
+
+.bl-tableau {
+  position: absolute;
+  top: calc(30px + 22vh);
+  width: 25vw;
+  height: 38vh;
+  border: 0.8vh solid #3a2618;
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.18) 0 1px, transparent 1.5px) 0 0 / 7px 7px,
+    radial-gradient(circle, rgba(255, 220, 170, 0.08) 0 1px, transparent 1.5px) 3px 4px / 9px 9px,
+    linear-gradient(#7d5836, #6a4a2d);
+  box-shadow:
+    inset 0 0 20px rgba(0, 0, 0, 0.45),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+  transition: opacity 1.4s;
+}
+
+.bl-gauche {
+  left: calc(30px + 4vw);
+}
+
+.bl-droite {
+  right: calc(30px + 4vw);
+}
+
+/* Pendant l'aube (étape 4), les tableaux s'effacent un peu : le regard va vers la fenêtre */
+.bl-decor[data-aube="true"]:not([data-conseils="true"]) .bl-tableau {
+  opacity: 0.6;
+}
+
+.bl-tableau-titre {
+  position: absolute;
+  left: 50%;
+  top: -1.6vh;
+  translate: -50% 0;
+  padding: 0.5vh 1vw;
+  background: #efe6d4;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-special-elite), monospace;
+  font-size: clamp(11px, 0.95vw, 15px);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: #2b2520;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.bl-tableau[data-visible="true"] .bl-tableau-titre {
+  opacity: 1;
+}
+
+.bl-fiches {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+  padding: 4.2vh 1.4vw 1vh;
+}
+
+/* Fiches épinglées (allure dans fiche-note.css) */
+.bl-fiche {
+  --incline: -1.5deg;
+  position: relative;
+  padding-top: 0.55em;
+  padding-bottom: 0.35em;
+  font-size: clamp(14px, 1.15vw, 19px);
+  white-space: normal;
+  opacity: 0;
+  translate: 0 -10px;
+  transition:
+    opacity 0.6s ease,
+    translate 0.6s ease;
+}
+
+.bl-fiche:nth-child(even) {
+  --incline: 1.5deg;
+}
+
+.bl-tableau[data-visible="true"] .bl-fiche {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.bl-gauche .bl-signe {
+  color: #2f7a3a;
+  font-weight: 700;
+}
+
+.bl-droite .bl-signe {
+  color: #b0302a;
+  font-weight: 700;
+}
+
+/* « Climat réparé » entouré en rouge : … sans nous ? */
+.bl-climat::after {
+  content: "";
+  position: absolute;
+  inset: -0.8vh -0.6vw;
+  border: 2px solid rgba(200, 40, 30, 0.85);
+  border-radius: 50%;
+  rotate: -2deg;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.9s ease;
+}
+
+.bl-decor[data-question="true"] .bl-climat::after {
+  clip-path: inset(0 0 0 0);
+}
+
+.bl-entoure {
+  display: block;
+  font-weight: 700;
+  color: #b0302a;
+  opacity: 0;
+  transition: opacity 0.6s 0.7s;
+}
+
+.bl-decor[data-question="true"] .bl-entoure {
+  opacity: 1;
+}
+
+/* Conseils : un petit papier jaune collé sur la fiche concernée */
+.bl-conseil {
+  position: absolute;
+  z-index: 1;
+  right: -1.4vw;
+  bottom: -2.2vh;
+  padding: 0.2em 0.5em;
+  background: #f4e27c;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: #24502c;
+  rotate: 4deg;
+  scale: 0;
+  transition: scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.bl-decor[data-conseils="true"] .bl-conseil {
+  scale: 1;
+}
+
+/* ---------- Lumière du matin ---------- */
+
+.bl-rayons {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 38% 50% at 50% 42%, rgba(var(--jour), 0.16), transparent 70%),
+    repeating-linear-gradient(100deg, transparent 0 4vw, rgba(var(--jour), 0.05) 4vw 7vw);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 2.4s;
+}
+
+.bl-decor[data-aube="true"] .bl-rayons {
+  opacity: 0.5;
+}
+
+.bl-decor[data-lever="true"] .bl-rayons {
+  opacity: 1;
+}
+
+.bl-vignette {
+  background:
+    radial-gradient(ellipse 80% 75% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.5)),
+    linear-gradient(transparent 62%, rgba(0, 0, 0, 0.55));
+}
+
+@keyframes bl-scintille {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ---------- Mobile : les deux tableaux côte à côte, plus petits ---------- */
+
+@media (max-width: 767px) {
+  .bl-tableau {
+    top: calc(30px + 24vh);
+    width: 44vw;
+    height: auto;
+    min-height: 22vh;
+  }
+
+  .bl-gauche {
+    left: calc(30px + 3vw);
+  }
+
+  .bl-droite {
+    right: calc(30px + 3vw);
+  }
+
+  .bl-tableau-titre {
+    font-size: 9px;
+    white-space: normal;
+    width: 90%;
+    text-align: center;
+  }
+
+  .bl-fiches {
+    gap: 1vh;
+    padding: 3.4vh 2vw 1.4vh;
+  }
+
+  .bl-fiche {
+    font-size: 12px;
+  }
+
+  .bl-conseil {
+    right: -1vw;
+    white-space: normal;
+    width: 80%;
+  }
+
+  .bl-horloge {
+    display: none;
+  }
+
+  .bl-fenetre {
+    left: calc(30px + 20vw);
+    width: 60vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-decor *,
+  .bl-decor *::before,
+  .bl-decor *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}

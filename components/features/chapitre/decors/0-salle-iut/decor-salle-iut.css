@@ -1,0 +1,716 @@
+/* Décor du chapitre 0 (DecorSalleIut.tsx) : une salle de l'IUT pendant la Nuit de l'Info 2026, à 3 h du matin.
+   Toutes les classes commencent par si- pour éviter les conflits.
+   Le décor suit le récit grâce à l'attribut data-etape (0 à 4) posé sur .si-decor. */
+
+.si-decor {
+  --px: 0;
+  --py: 0;
+  --mur: #16161a;
+  --cadre: #0c0c0e;
+  --cyan: 95, 212, 232;
+  --rouge: 232, 72, 72;
+}
+
+/* Chaque couche bouge selon la souris et sa profondeur (--p) */
+.si-couche {
+  position: absolute;
+  inset: -30px;
+  transform: translate3d(calc(var(--px) * var(--p) * -1), calc(var(--py) * var(--p) * -1), 0);
+  transition: transform 0.6s ease-out;
+}
+
+/* ---------- La salle : mur, fenêtre sur la nuit, sol ---------- */
+
+.si-mur {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#141418, var(--mur) 55%, #1b1915 62%);
+}
+
+.si-sol {
+  position: absolute;
+  inset: 62vh 0 0 0;
+  background: linear-gradient(#221e19, #13110e);
+  border-top: 1px solid rgba(230, 221, 208, 0.08);
+}
+
+.si-fenetre {
+  position: absolute;
+  left: 75vw;
+  right: 3vw;
+  top: 8vh;
+  height: 44vh;
+  overflow: hidden;
+  border: 8px solid var(--cadre);
+  background: linear-gradient(#060a13, #101829 70%, #1a2030);
+}
+
+/* Montants de la fenêtre */
+.si-fenetre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 3px), var(--cadre) calc(50% - 3px) calc(50% + 3px), transparent calc(50% + 3px)),
+    linear-gradient(transparent calc(45% - 3px), var(--cadre) calc(45% - 3px) calc(45% + 3px), transparent calc(45% + 3px)),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.05), transparent 40%);
+}
+
+.si-etoile {
+  position: absolute;
+  border-radius: 50%;
+  background: #f3ead9;
+  box-shadow: 0 0 4px rgba(243, 234, 217, 0.8);
+  animation: si-scintille 4s ease-in-out infinite;
+}
+
+.si-lune {
+  position: absolute;
+  right: 18%;
+  top: 12%;
+  width: 3.4vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f1e8d6, #c9bda6 60%, #a49882);
+  box-shadow: 0 0 40px 8px rgba(241, 232, 214, 0.12);
+}
+
+/* ---------- L'horloge : 3 h du matin ---------- */
+
+.si-horloge {
+  position: absolute;
+  left: 35vw;
+  top: 33vh;
+  width: 5.5vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #2a2722;
+  background: radial-gradient(circle, #e9e1d2, #cfc5b2);
+  box-shadow: 0 0 0 2px var(--cadre);
+}
+
+.si-aiguille {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  border-radius: 2px;
+  background: #1a1714;
+  transform-origin: 50% 100%;
+}
+
+.si-heures {
+  width: 3px;
+  height: 26%;
+  margin-left: -1.5px;
+  transform: rotate(90deg);
+}
+
+.si-minutes {
+  width: 2px;
+  height: 38%;
+  margin-left: -1px;
+  transform: rotate(0deg);
+}
+
+.si-secondes {
+  width: 1px;
+  height: 40%;
+  background: #b0442f;
+  animation: si-tour 60s steps(60, end) infinite;
+}
+
+/* ---------- Le serveur de l'IUT ---------- */
+
+.si-serveur {
+  position: absolute;
+  left: 26vw;
+  width: 6.5vw;
+  top: 30vh;
+  height: 32vh;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 12px, rgba(255, 255, 255, 0.05) 12px 13px),
+    linear-gradient(to right, #0c0b0a, #1a1815 50%, #0c0b0a);
+  border: 1px solid rgba(230, 221, 208, 0.12);
+}
+
+.si-etiquette {
+  position: absolute;
+  top: -1.6em;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(7px, 0.6vw, 10px);
+  letter-spacing: 0.12em;
+  color: rgba(230, 221, 208, 0.35);
+}
+
+.si-led {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  color: #7be08a;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  animation: si-clignote 2s steps(1, end) infinite;
+}
+
+/* ---------- L'écran du projecteur : il raconte ce qui se passe ---------- */
+
+.si-ecran {
+  position: absolute;
+  left: 45vw;
+  top: 6vh;
+  width: 26vw;
+  height: 31vh;
+  overflow: hidden;
+  border: 6px solid var(--cadre);
+  background: #0d1016;
+  box-shadow: 0 0 60px rgba(var(--cyan), 0.12);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(8px, 0.72vw, 12px);
+  line-height: 1.6;
+  color: rgba(var(--cyan), 0.9);
+  transition:
+    box-shadow 0.8s ease,
+    background-color 0.8s ease;
+}
+
+/* Un seul panneau visible à la fois, selon l'étape */
+.si-panneau {
+  position: absolute;
+  inset: 0;
+  padding: 0.9vw 1.1vw;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.si-panneau.si-actif {
+  opacity: 1;
+}
+
+.si-veille {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-family: var(--font-special-elite), monospace;
+  color: rgba(230, 221, 208, 0.75);
+}
+
+/* Le logo de la Nuit de l'Info, en veille sur l'écran */
+.si-logo {
+  display: block;
+  width: auto;
+  height: 21vh;
+  margin: 0 auto 0.4vw;
+}
+
+.si-attente::after {
+  content: "▍";
+  animation: si-curseur 1s steps(1, end) infinite;
+}
+
+.si-entete {
+  margin-bottom: 0.5vw;
+  padding-bottom: 0.3vw;
+  border-bottom: 1px solid rgba(var(--cyan), 0.25);
+  color: rgba(var(--cyan), 0.6);
+}
+
+.si-progression {
+  margin-top: 0.6vw;
+  height: 5px;
+  width: 55%;
+  background: rgba(var(--cyan), 0.15);
+}
+
+.si-progression span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: rgb(var(--cyan));
+}
+
+.si-actif .si-progression span {
+  animation: si-charge 3.5s ease-out forwards;
+}
+
+/* L'affiche générée : la photo de Super Synave, qui se dévoile de haut en bas */
+.si-affiche {
+  position: absolute;
+  right: 1.2vw;
+  bottom: 1vw;
+  width: 32%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid rgba(255, 210, 90, 0.5);
+  background: #d9d4cf;
+  clip-path: inset(0 0 100% 0);
+}
+
+.si-actif .si-affiche {
+  animation: si-revele 3.5s ease-out forwards;
+}
+
+/* Tant que l'IA ne l'a pas « gardée », l'affiche reste floue */
+.si-affiche-photo {
+  object-fit: cover;
+  object-position: 50% 15%;
+  filter: blur(5px);
+  scale: 1.1;
+}
+
+.si-legende {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 2px 0;
+  background: rgba(13, 16, 22, 0.75);
+  text-align: center;
+  font-family: var(--font-special-elite), monospace;
+  font-size: clamp(6px, 0.55vw, 9px);
+  letter-spacing: 0.06em;
+  color: #ffd25a;
+}
+
+/* Piratage : l'écran passe au rouge et tremble */
+.si-alerte {
+  color: rgb(var(--rouge));
+  text-shadow: 0 0 8px rgba(var(--rouge), 0.8);
+}
+
+.si-message {
+  display: grid;
+  place-content: center;
+  gap: 0.4vw;
+  text-align: center;
+  background: #090506;
+  color: rgb(var(--rouge));
+  text-shadow: 0 0 8px rgba(var(--rouge), 0.8);
+  font-size: clamp(10px, 1vw, 16px);
+}
+
+/* Le message de l'IA : l'affiche apparaît enfin nette… mais elle la garde */
+.si-message .si-affiche {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  height: 19vh;
+  margin: 0.4vw auto 0;
+  clip-path: none;
+}
+
+.si-message .si-affiche-photo {
+  filter: none;
+  scale: 1;
+}
+
+.si-tampon {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  padding: 1px 4px;
+  background: rgba(9, 5, 6, 0.6);
+  border: 2px solid rgb(var(--rouge));
+  font-size: clamp(6px, 0.55vw, 9px);
+  letter-spacing: 0.1em;
+  color: rgb(var(--rouge));
+  transform: translate(-50%, -50%) rotate(-14deg);
+}
+
+/* ---------- Les tables : ordinateurs, pizza, café… et un coéquipier endormi ---------- */
+
+.si-table {
+  position: absolute;
+  left: 37vw;
+  right: 29vw;
+  top: 52vh;
+  height: 1.4vh;
+  background: linear-gradient(#3a332b, #26211c);
+  border-top: 1px solid rgba(230, 221, 208, 0.18);
+}
+
+.si-table::before,
+.si-table::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 0.5vw;
+  height: 9vh;
+  background: #1c1915;
+}
+
+.si-table::before {
+  left: 3%;
+}
+
+.si-table::after {
+  right: 3%;
+}
+
+.si-portable {
+  position: absolute;
+  bottom: 100%;
+  width: 5vw;
+  height: 5.5vh;
+}
+
+.si-portable-ecran {
+  position: absolute;
+  inset: 0 6% 12% 6%;
+  border: 2px solid #1f1d1a;
+  background: repeating-linear-gradient(to bottom, rgba(var(--cyan), 0.25) 0 2px, transparent 2px 6px), #0f1a22;
+  background-size: 100% 24px;
+  box-shadow: 0 0 22px rgba(var(--cyan), 0.25);
+  animation: si-code 2.5s linear infinite;
+}
+
+.si-portable-clavier {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 12%;
+  background: #2b2824;
+}
+
+.si-pizza {
+  position: absolute;
+  bottom: 100%;
+  width: 4.5vw;
+  height: 0.9vh;
+  background: #c9a46a;
+  border: 1px solid #8a6c3f;
+}
+
+.si-pizza::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 4.5vh;
+  background: #b8935c;
+  border: 1px solid #8a6c3f;
+  transform-origin: bottom;
+  transform: skewX(-12deg);
+}
+
+.si-canette {
+  position: absolute;
+  bottom: 100%;
+  width: 0.8vw;
+  height: 2.6vh;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1d6e3d, #3cbf6b 50%, #1d6e3d);
+}
+
+.si-tasse {
+  position: absolute;
+  bottom: 100%;
+  width: 1.4vw;
+  height: 2.2vh;
+  border-radius: 0 0 4px 4px;
+  background: #d8d0c2;
+}
+
+.si-vapeur {
+  position: absolute;
+  bottom: 100%;
+  left: 30%;
+  width: 3px;
+  height: 2.6vh;
+  border-radius: 3px;
+  background: linear-gradient(to top, rgba(230, 221, 208, 0.35), transparent);
+  animation: si-vapeur 3s ease-in-out infinite;
+}
+
+.si-vapeur + .si-vapeur {
+  left: 60%;
+  animation-delay: -1.5s;
+}
+
+/* Coéquipier endormi sur la table */
+.si-dormeur {
+  position: absolute;
+  bottom: 100%;
+  width: 3.2vw;
+  height: 3.6vh;
+}
+
+.si-dormeur-tete {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 4.4vh;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0a0908;
+  border: 1px solid rgba(214, 180, 130, 0.3);
+}
+
+.si-dormeur-bras {
+  position: absolute;
+  left: 2.2vh;
+  right: -1vw;
+  bottom: 0;
+  height: 1.5vh;
+  border-radius: 1vh;
+  background: #0a0908;
+  border: 1px solid rgba(214, 180, 130, 0.25);
+}
+
+.si-z {
+  position: absolute;
+  left: 1vh;
+  bottom: 3.4vh;
+  font-family: var(--font-special-elite), monospace;
+  font-size: clamp(9px, 0.8vw, 13px);
+  color: rgba(230, 221, 208, 0.6);
+  animation: si-z 3s ease-out infinite;
+}
+
+.si-z:nth-child(4) {
+  animation-delay: -1s;
+}
+
+.si-z:nth-child(5) {
+  animation-delay: -2s;
+}
+
+/* ---------- Effets d'ambiance ---------- */
+
+.si-teinte {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 55% 25%, rgba(var(--rouge), 0.28), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.si-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 55% 22%, #fffdf6 0%, rgba(255, 250, 235, 0.85) 25%, rgba(255, 245, 225, 0.35) 55%, transparent 80%);
+  opacity: 0;
+  transform: scale(0.3);
+  transform-origin: 55% 22%;
+  transition:
+    opacity 1.6s ease,
+    transform 2.2s ease-out;
+}
+
+.si-vignette {
+  background:
+    linear-gradient(to bottom, rgba(20, 18, 16, 0.5), transparent 25%),
+    linear-gradient(to top, rgba(20, 18, 16, 0.85), transparent 40%),
+    radial-gradient(ellipse at 52% 40%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* ---------- Le décor suit le récit ---------- */
+
+/* Étape 1 : l'IA de M. Rozot travaille, le serveur s'emballe */
+.si-decor[data-etape="1"] .si-led {
+  animation-duration: 0.5s;
+}
+
+/* Étapes 2 et 3 : piratage, tout passe au rouge */
+.si-decor[data-etape="2"] .si-ecran,
+.si-decor[data-etape="3"] .si-ecran {
+  box-shadow: 0 0 70px rgba(var(--rouge), 0.3);
+}
+
+.si-decor[data-etape="2"] .si-ecran {
+  animation: si-glitch 0.35s steps(2, end) infinite;
+}
+
+.si-decor[data-etape="2"] .si-led,
+.si-decor[data-etape="3"] .si-led {
+  color: rgb(var(--rouge));
+  animation-duration: 0.3s;
+}
+
+.si-decor[data-etape="2"] .si-teinte,
+.si-decor[data-etape="3"] .si-teinte {
+  opacity: 1;
+  animation: si-alarme 1.4s ease-in-out infinite;
+}
+
+/* Étape 4 : la lumière blanche envahit la salle et les aiguilles s'affolent */
+.si-decor[data-etape="4"] .si-ecran {
+  background: #fffdf6;
+  box-shadow: 0 0 120px 40px rgba(255, 250, 235, 0.6);
+}
+
+.si-decor[data-etape="4"] .si-flash {
+  opacity: 0.85;
+  transform: scale(1.6);
+}
+
+.si-decor[data-etape="4"] .si-minutes {
+  animation: si-tour 0.6s linear infinite;
+}
+
+.si-decor[data-etape="4"] .si-heures {
+  animation: si-tour 4s linear infinite;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes si-scintille {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes si-tour {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes si-clignote {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes si-curseur {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes si-charge {
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes si-revele {
+  0%,
+  25% {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes si-glitch {
+  0% {
+    transform: translate(0, 0);
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    transform: translate(-3px, 1px);
+    filter: hue-rotate(160deg) saturate(2);
+  }
+  100% {
+    transform: translate(2px, -1px);
+  }
+}
+
+@keyframes si-alarme {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes si-code {
+  to {
+    background-position: 0 -24px;
+  }
+}
+
+@keyframes si-vapeur {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scaleX(1);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.5vh) scaleX(2);
+  }
+}
+
+@keyframes si-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(1.2vw, -3vh) scale(1.2);
+  }
+}
+
+/* Sur mobile : l'écran passe sous le titre, le serveur et l'horloge se décalent */
+@media (max-width: 767px) {
+  .si-ecran {
+    left: 30vw;
+    top: 22vh;
+    width: 64vw;
+    height: 19vh;
+  }
+
+  .si-serveur {
+    left: 5vw;
+    width: 10vw;
+    top: 30vh;
+  }
+
+  .si-horloge {
+    left: 18vw;
+    top: 30vh;
+    width: 9vw;
+  }
+
+  .si-table {
+    left: 18vw;
+    right: 2vw;
+  }
+
+  .si-affiche {
+    width: 22%;
+  }
+
+  .si-logo {
+    height: 12vh;
+  }
+
+  .si-message .si-affiche {
+    height: 11vh;
+  }
+}
+
+/* Pour les visiteurs qui demandent moins d'animations : décor immobile */
+@media (prefers-reduced-motion: reduce) {
+  .si-decor *,
+  .si-decor[data-etape] .si-ecran,
+  .si-decor[data-etape] .si-teinte {
+    animation: none !important;
+  }
+
+  .si-affiche,
+  .si-actif .si-affiche {
+    clip-path: none;
+  }
+
+  .si-actif .si-progression span {
+    width: 100%;
+  }
+
+  .si-couche {
+    transform: none;
+  }
+}

@@ -1,0 +1,559 @@
+/* Décor du chapitre 2 (DecorParis.tsx) : Paris la nuit, en 2046, et sa tour Aifèl… en hologramme.
+   Toutes les classes commencent par ph- pour éviter les conflits.
+   Le décor suit le récit grâce à l'attribut data-etape (0 à 4) posé sur .ph-decor. */
+
+.ph-decor {
+  --px: 0;
+  --py: 0;
+  --cyan: 95, 212, 232;
+  --or: 255, 196, 110;
+}
+
+/* Chaque couche bouge selon la souris et sa profondeur (--p) */
+.ph-couche {
+  position: absolute;
+  inset: -30px;
+  transform: translate3d(calc(var(--px) * var(--p) * -1), calc(var(--py) * var(--p) * -1), 0);
+  transition: transform 0.6s ease-out;
+}
+
+/* ---------- Le ciel de Paris : quelques étoiles et la lueur orangée de la ville ---------- */
+
+.ph-ciel {
+  background:
+    radial-gradient(ellipse 70% 30% at 55% 62%, rgba(var(--or), 0.12), transparent 70%),
+    linear-gradient(#070912, #111427 50%, #2a2230 62%, #1c1916 70%);
+}
+
+.ph-etoile {
+  position: absolute;
+  border-radius: 50%;
+  background: #f3ead9;
+  animation: ph-scintille 4s ease-in-out infinite;
+}
+
+/* ---------- Les toits de Paris ---------- */
+
+.ph-immeuble {
+  position: relative;
+  flex-shrink: 0;
+  background: linear-gradient(#141218, #0e0c10);
+  /* Toit mansardé typiquement parisien */
+  clip-path: polygon(10% 0, 90% 0, 100% 28%, 100% 100%, 0 100%, 0 28%);
+}
+
+.ph-fenetre {
+  position: absolute;
+  width: 3px;
+  height: 4px;
+  background: rgba(var(--or), 0.85);
+  box-shadow: 0 0 4px rgba(var(--or), 0.8);
+}
+
+/* ---------- La tour Aifèl ---------- */
+
+.ph-tour {
+  position: absolute;
+  left: 49vw;
+  top: 4vh;
+  height: 54vh;
+  aspect-ratio: 1 / 2;
+}
+
+.ph-tour svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* La vraie tour, en photo entière (ciel et Seine compris) collée dans un carnet,
+   avec ses proportions d'origine (445 × 885). Aux étapes 0 et 1, sa couche passe
+   devant le sol pour que rien ne la cache (voir « Le décor suit le récit »). */
+.ph-photo {
+  position: absolute;
+  left: 50%;
+  top: 1vh;
+  padding: 0.6vh;
+  background: #f4efe6;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  translate: -50% 0;
+  transition:
+    opacity 0.45s ease,
+    scale 0.45s ease,
+    filter 0.45s ease;
+}
+
+.ph-photo-image {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 52vh;
+}
+
+/* Le morceau de scotch qui tient la photo */
+.ph-photo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -1.3vh;
+  width: 9vh;
+  height: 2.6vh;
+  translate: -50% 0;
+  rotate: 5deg;
+  background: rgba(235, 225, 200, 0.65);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Le petit nuage du « pouf » quand la photo disparaît */
+.ph-pouf {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 32vh;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 40%, rgba(240, 236, 228, 0.9) 0 18%, transparent 19%),
+    radial-gradient(circle at 62% 35%, rgba(240, 236, 228, 0.85) 0 16%, transparent 17%),
+    radial-gradient(circle at 50% 62%, rgba(240, 236, 228, 0.8) 0 22%, transparent 23%),
+    radial-gradient(circle at 28% 65%, rgba(240, 236, 228, 0.7) 0 13%, transparent 14%),
+    radial-gradient(circle at 72% 62%, rgba(240, 236, 228, 0.7) 0 14%, transparent 15%);
+  filter: blur(6px);
+  opacity: 0;
+}
+
+/* La tour « réelle » dorée : c'est la projection que les projecteurs redessinent (étapes 3 et 4) */
+.ph-reelle {
+  transition: opacity 1s ease;
+  filter: drop-shadow(0 0 14px rgba(var(--or), 0.35));
+}
+
+/* La tour « hologramme » : un dessin bleu en fil de fer */
+.ph-holo {
+  opacity: 0;
+  transition: opacity 1s ease;
+  filter: drop-shadow(0 0 10px rgba(var(--cyan), 0.6));
+}
+
+/* Lignes de balayage qui défilent sur l'hologramme */
+.ph-balayage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: repeating-linear-gradient(to bottom, rgba(var(--cyan), 0.35) 0 2px, transparent 2px 7px);
+  /* Le masque à la forme de la tour est posé dans DecorParis.tsx */
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: opacity 1s ease;
+  animation: ph-defile 1.6s linear infinite;
+}
+
+/* Le phare qui balaie le ciel depuis le sommet, comme sur la vraie tour */
+.ph-phare {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: 40vw;
+  height: 3vh;
+  margin-top: -1.5vh;
+  transform-origin: 0 50%;
+  clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%);
+  background: linear-gradient(to right, rgba(255, 240, 200, 0.5), transparent);
+  animation: ph-phare 8s linear infinite;
+}
+
+/* Le scintillement doré de la tour */
+.ph-paillette {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px #fff;
+  opacity: 0;
+  animation: ph-paillette 1.8s steps(1, end) infinite;
+}
+
+/* Onde là où la main du rescapé a traversé le pied de la tour */
+.ph-onde {
+  position: absolute;
+  left: 14%;
+  bottom: 2%;
+  width: 30%;
+  aspect-ratio: 2 / 1;
+  translate: -50% 50%;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--cyan), 0.9);
+  box-shadow: 0 0 10px rgba(var(--cyan), 0.7);
+  opacity: 0;
+}
+
+.ph-onde + .ph-onde {
+  animation-delay: 0.7s !important;
+}
+
+/* Étiquettes holographiques */
+/* Fiches scotchées (allure dans fiche-note.css) : ici, seulement la place et l'apparition */
+.ph-etiquette {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+.ph-etiquette-demontage {
+  left: 68vw;
+  top: 14vh;
+}
+
+.ph-etiquette-code {
+  --incline: 2deg;
+  left: 66vw;
+  top: 14vh;
+}
+
+/* ---------- Le Champ-de-Mars : arbres, projecteurs, Seine ---------- */
+
+.ph-sol {
+  position: absolute;
+  inset: 57vh 0 0 0;
+  background: linear-gradient(#17140f, #0f0d0b);
+}
+
+.ph-arbre {
+  position: absolute;
+  bottom: 42vh;
+  border-radius: 50% 50% 40% 40%;
+  background: radial-gradient(circle at 50% 30%, #1d2419, #0c0f0b 70%);
+}
+
+.ph-seine {
+  position: absolute;
+  inset: 60vh 0 auto 0;
+  height: 7vh;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 5px, rgba(var(--or), 0.08) 5px 6px),
+    linear-gradient(#0d1220, #090b12);
+  animation: ph-vagues 3s linear infinite;
+}
+
+.ph-projecteur {
+  position: absolute;
+  bottom: 42vh;
+  width: 2.2vw;
+  height: 2.2vh;
+  border-radius: 3px 3px 0 0;
+  background: #1f1c18;
+  border: 1px solid rgba(230, 221, 208, 0.15);
+}
+
+/* Lentille du projecteur */
+.ph-projecteur::before {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: -3px;
+  height: 4px;
+  border-radius: 50%;
+  background: #333;
+  transition:
+    background-color 0.6s ease,
+    box-shadow 0.6s ease;
+}
+
+/* Faisceau lumineux qui part du projecteur vers la tour */
+.ph-faisceau {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 14vw;
+  height: 50vh;
+  margin-left: -7vw;
+  transform-origin: 50% 100%;
+  clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0);
+  background: linear-gradient(to top, rgba(200, 240, 255, 0.35), rgba(var(--cyan), 0.06) 70%, transparent);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+/* Assombrit les bords et le bas pour garder le texte lisible */
+.ph-vignette {
+  background:
+    linear-gradient(to bottom, rgba(20, 18, 16, 0.45), transparent 25%),
+    linear-gradient(to top, rgba(20, 18, 16, 0.85), transparent 40%),
+    radial-gradient(ellipse at 55% 40%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* ---------- Le décor suit le récit ---------- */
+
+/* Étapes 0 et 1 : la couche de la tour passe devant le sol, pour que la photo soit entière */
+.ph-decor[data-etape="0"] .ph-couche-tour,
+.ph-decor[data-etape="1"] .ph-couche-tour {
+  z-index: 1;
+}
+
+/* Étapes 0 à 2 : la tour dorée n'est pas encore là, c'est la photo qu'on voit */
+.ph-decor[data-etape="0"] .ph-reelle,
+.ph-decor[data-etape="1"] .ph-reelle,
+.ph-decor[data-etape="0"] .ph-phare,
+.ph-decor[data-etape="1"] .ph-phare {
+  opacity: 0;
+}
+
+.ph-decor[data-etape="0"] .ph-paillette,
+.ph-decor[data-etape="2"] .ph-paillette {
+  display: none;
+}
+
+/* Étape 1 : la main traverse le pied, la photo vacille */
+.ph-decor[data-etape="1"] .ph-photo {
+  animation: ph-vacille 2.4s steps(1, end) infinite;
+}
+
+.ph-decor[data-etape="1"] .ph-onde {
+  animation: ph-onde 1.4s ease-out infinite;
+}
+
+.ph-decor[data-etape="1"] .ph-paillette {
+  display: none;
+}
+
+/* À partir de l'étape 2 : pouf, la photo disparaît */
+.ph-decor:not([data-etape="0"]):not([data-etape="1"]) .ph-photo {
+  opacity: 0;
+  scale: 1.25;
+  filter: blur(10px) brightness(1.6);
+}
+
+.ph-decor[data-etape="2"] .ph-pouf {
+  animation: ph-pouf 0.9s ease-out forwards;
+}
+
+/* Étape 2 : la vérité apparaît, ce n'est qu'un hologramme */
+.ph-decor[data-etape="2"] .ph-reelle {
+  opacity: 0;
+}
+
+.ph-decor[data-etape="2"] .ph-holo,
+.ph-decor[data-etape="2"] .ph-balayage {
+  opacity: 1;
+}
+
+.ph-decor[data-etape="2"] .ph-etiquette-demontage {
+  opacity: 1;
+  transform: none;
+}
+
+/* Étapes 3 et 4 : les projecteurs s'allument et redessinent la tour de bas en haut */
+.ph-decor[data-etape="3"] .ph-faisceau,
+.ph-decor[data-etape="4"] .ph-faisceau {
+  opacity: 1;
+  animation: ph-balance 6s ease-in-out infinite alternate;
+}
+
+.ph-decor[data-etape="3"] .ph-projecteur::before,
+.ph-decor[data-etape="4"] .ph-projecteur::before {
+  background: #e8fbff;
+  box-shadow: 0 0 12px 4px rgba(var(--cyan), 0.8);
+}
+
+.ph-decor[data-etape="3"] .ph-reelle {
+  animation: ph-redessine 3s ease-out both;
+}
+
+.ph-decor[data-etape="3"] .ph-holo {
+  opacity: 0.35;
+}
+
+/* Étape 5 : on la repeint en changeant une ligne de code */
+.ph-decor[data-etape="4"] .ph-reelle {
+  animation: ph-repeint 6s linear infinite;
+}
+
+.ph-decor[data-etape="4"] .ph-etiquette-code {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes ph-scintille {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes ph-defile {
+  to {
+    background-position: 0 7px;
+  }
+}
+
+@keyframes ph-phare {
+  0% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ph-paillette {
+  0%,
+  60% {
+    opacity: 0;
+  }
+  61%,
+  70% {
+    opacity: 1;
+  }
+  71%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ph-vacille {
+  0%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  10% {
+    opacity: 0.35;
+    transform: translateX(3px);
+  }
+  14% {
+    opacity: 1;
+    transform: none;
+  }
+  55% {
+    opacity: 0.6;
+    transform: translateX(-2px) skewX(2deg);
+  }
+  58% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ph-pouf {
+  from {
+    opacity: 0.95;
+    scale: 0.4;
+  }
+  to {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@keyframes ph-onde {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes ph-redessine {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes ph-repeint {
+  from {
+    filter: drop-shadow(0 0 14px rgba(var(--or), 0.35)) hue-rotate(0deg) saturate(1.4);
+  }
+  to {
+    filter: drop-shadow(0 0 14px rgba(var(--or), 0.35)) hue-rotate(360deg) saturate(1.4);
+  }
+}
+
+@keyframes ph-balance {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+
+@keyframes ph-vagues {
+  to {
+    background-position:
+      0 6px,
+      0 0;
+  }
+}
+
+/* Sur mobile : la tour passe à gauche, sous le titre, pour ne pas être cachée par le rescapé */
+@media (max-width: 767px) {
+  .ph-tour {
+    left: 12vw;
+    top: 30vh;
+    height: 32vh;
+  }
+
+  .ph-photo {
+    top: 0;
+  }
+
+  .ph-photo-image {
+    height: 29vh;
+  }
+
+  .ph-pouf {
+    width: 22vh;
+  }
+
+  /* Projecteurs et arbres suivent la tour */
+  .ph-projecteur,
+  .ph-arbre {
+    translate: -26vw 0;
+  }
+
+  /* Les étiquettes s'affichent au-dessus de la Seine */
+  .ph-etiquette-demontage,
+  .ph-etiquette-code {
+    left: 8vw;
+    top: 52vh;
+  }
+}
+
+/* Pour les visiteurs qui demandent moins d'animations : décor immobile */
+@media (prefers-reduced-motion: reduce) {
+  .ph-decor *,
+  .ph-decor[data-etape] .ph-reelle,
+  .ph-decor[data-etape] .ph-faisceau,
+  .ph-decor[data-etape] .ph-onde {
+    animation: none !important;
+  }
+
+  .ph-phare,
+  .ph-paillette {
+    display: none;
+  }
+
+  .ph-couche {
+    transform: none;
+  }
+}

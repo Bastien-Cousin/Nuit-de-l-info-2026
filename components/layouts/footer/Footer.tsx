@@ -1,10 +1,12 @@
 import Link from "next/link";
+import "./footer.css";
 
 // Pied de page discret, aligné à gauche.
 // Il flotte en bas de l'écran, par-dessus le décor (le rescapé passe dessous).
+// Chaque lien existe en français et en anglais (le chapitre train passe la page en anglais)
 const LIENS = [
-  { href: "/mentions-legales", label: "Mentions légales" },
-  { href: "/credits", label: "Crédits" },
+  { href: "/mentions-legales", label: "Mentions légales", en: "Legal notice" },
+  { href: "/credits", label: "Crédits", en: "Credits" },
 ];
 
 export default function Footer() {
@@ -15,7 +17,10 @@ export default function Footer() {
         {LIENS.map((lien) => (
           <li key={lien.label}>
             <Link href={lien.href} className="transition-colors hover:text-foreground hover:underline">
-              {lien.label}
+              <span className="vf">{lien.label}</span>
+              <span lang="en" className="ve">
+                {lien.en}
+              </span>
             </Link>
           </li>
         ))}

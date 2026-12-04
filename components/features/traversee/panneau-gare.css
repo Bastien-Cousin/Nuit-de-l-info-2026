@@ -1,0 +1,297 @@
+/* Panneau d'affichage de gare (PanneauGare.tsx), suspendu en haut à droite.
+   Caisson noir, bandeau bleu, texte ambre façon points lumineux. Classes en pgr-. */
+
+.pgr-panneau {
+  --ambre: 255, 184, 64;
+  --rouge-led: 255, 92, 70;
+  position: fixed;
+  right: 3vw;
+  top: 18px;
+  z-index: 40;
+  width: min(36vw, 520px);
+  border: 3px solid #2b2d31;
+  border-radius: 4px;
+  background: #0b0b0c;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 16px 34px rgba(0, 0, 0, 0.6);
+  font-family: var(--font-geist-mono), monospace;
+  color: rgba(230, 221, 208, 0.7);
+}
+
+/* Les deux tiges qui tiennent le panneau au plafond */
+.pgr-panneau::before,
+.pgr-panneau::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 3px;
+  height: 18px;
+  background: linear-gradient(90deg, #4a4c50, #8a8c90, #4a4c50);
+}
+
+.pgr-panneau::before {
+  left: 14%;
+}
+
+.pgr-panneau::after {
+  right: 14%;
+}
+
+/* Texte lumineux : ambre, avec une trame de points par-dessus */
+.pgr-led {
+  position: relative;
+  color: rgb(var(--ambre));
+  text-shadow: 0 0 6px rgba(var(--ambre), 0.55);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pgr-led[data-alerte="true"] {
+  color: rgb(var(--rouge-led));
+  text-shadow: 0 0 6px rgba(var(--rouge-led), 0.6);
+}
+
+/* Palette qui se retourne quand la valeur change */
+.pgr-palette {
+  display: inline-block;
+  transform-origin: 50% 50%;
+  animation: pgr-palette 0.5s cubic-bezier(0.3, 0.7, 0.4, 1.2) both;
+}
+
+/* ---------- Bandeau ---------- */
+
+.pgr-entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  background: #1b3f86;
+  color: #fff;
+  font-size: clamp(11px, 0.85vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pgr-picto {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 3px;
+  background: #fff;
+  font-size: 0.9em;
+}
+
+.pgr-ligne {
+  margin-left: auto;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+
+/* ---------- États ---------- */
+
+.pgr-etats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid #222326;
+}
+
+.pgr-etat {
+  padding: 6px 10px 7px;
+  overflow: hidden;
+}
+
+.pgr-etat + .pgr-etat {
+  border-left: 1px solid #222326;
+}
+
+.pgr-etat dt {
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(230, 221, 208, 0.45);
+}
+
+.pgr-etat dd {
+  margin-top: 2px;
+  font-size: clamp(12px, 0.95vw, 15px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Trajet ---------- */
+
+.pgr-trajet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #222326;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pgr-points {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.pgr-point {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #2a2215;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.pgr-point[data-allume="true"] {
+  background: rgb(var(--ambre));
+  box-shadow: 0 0 5px rgba(var(--ambre), 0.7);
+}
+
+/* Le point de tête du train clignote */
+.pgr-point[data-allume="true"][data-train="true"] {
+  background: #fff3d6;
+  animation: pgr-clignote 1s steps(2) infinite;
+}
+
+.pgr-temps {
+  min-width: 8ch;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ---------- Annonce ---------- */
+
+.pgr-annonce {
+  min-height: 52px;
+  padding: 7px 10px 8px;
+  font-size: clamp(11px, 0.85vw, 13px);
+  line-height: 1.4;
+}
+
+.pgr-annonce-texte {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: pgr-annonce 2.4s both;
+}
+
+.pgr-annonce-icone {
+  font-size: 1.6em;
+  line-height: 1.1;
+}
+
+.pgr-traduction {
+  display: block;
+  font-style: italic;
+  color: rgba(230, 221, 208, 0.45);
+}
+
+.pgr-annonce-calme {
+  color: rgba(230, 221, 208, 0.45);
+}
+
+.pgr-annonce-label {
+  margin-right: 6px;
+  padding: 1px 5px;
+  border: 1px solid rgba(var(--ambre), 0.35);
+  color: rgb(var(--ambre));
+  font-size: 0.85em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pgr-drapeau {
+  display: inline-block;
+  width: 1.5em;
+  height: 1em;
+  margin-right: 5px;
+  vertical-align: -0.12em;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.pgr-drapeau-fr {
+  background: linear-gradient(90deg, #22408f 33.3%, #f2efe8 33.3% 66.6%, #cf1f34 66.6%);
+}
+
+@keyframes pgr-palette {
+  from {
+    opacity: 0;
+    transform: perspective(200px) rotateX(-90deg);
+  }
+}
+
+@keyframes pgr-clignote {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* L'annonce arrive en clignotant trois fois, comme un vrai panneau */
+@keyframes pgr-annonce {
+  0%,
+  16%,
+  32% {
+    opacity: 1;
+  }
+  8%,
+  24% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .pgr-panneau {
+    left: 8px;
+    right: 8px;
+    top: 12px;
+    width: auto;
+  }
+
+  .pgr-panneau::before,
+  .pgr-panneau::after {
+    height: 12px;
+  }
+
+  .pgr-etat {
+    padding: 4px 6px 5px;
+  }
+
+  .pgr-etat dt {
+    font-size: 8px;
+  }
+
+  .pgr-etat dd {
+    font-size: 10.5px;
+  }
+
+  .pgr-gare,
+  .pgr-traduction {
+    display: none;
+  }
+
+  .pgr-annonce {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pgr-palette,
+  .pgr-annonce-texte,
+  .pgr-point {
+    animation: none !important;
+  }
+}

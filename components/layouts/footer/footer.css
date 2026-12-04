@@ -1,0 +1,6 @@
+/* Liens en double (français / anglais) : seule la langue de la page s'affiche.
+   Le chapitre train passe <html lang> en anglais pendant le contrôle britannique. */
+html[lang="en"] .vf,
+html:not([lang="en"]) .ve {
+  display: none;
+}
