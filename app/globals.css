@@ -165,10 +165,24 @@
   }
 }
 
+/* Curseur de la machine à écrire (boîte de dialogue des chapitres) */
+.curseur {
+  animation: curseur-clignote 1s steps(1, end) infinite;
+}
+
+@keyframes curseur-clignote {
+  50% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .buste,
   .lueur,
   .titre-tampon {
+    animation: none;
+  }
+  .curseur {
     animation: none;
   }
 }

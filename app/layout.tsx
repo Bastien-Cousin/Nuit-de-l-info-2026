@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Special_Elite } from "next/font/google";
+import { Caveat, Geist, Geist_Mono, Special_Elite } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/layouts/footer/Footer";
 
@@ -20,6 +20,12 @@ const specialElite = Special_Elite({
   subsets: ["latin"],
 });
 
+// Écriture à la main (fiches de notes des décors, lettre du chapitre 4)
+const caveat = Caveat({
+  variable: "--font-ecriture",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "Rescapé de 2046",
   description: "Le récit d'un rescapé revenu de 2046. Nuit de l'Info 2026.",
@@ -29,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} ${specialElite.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${specialElite.variable} ${caveat.variable} h-full antialiased`}
     >
       <body className="relative flex min-h-dvh flex-col bg-background font-sans text-foreground">
         {children}

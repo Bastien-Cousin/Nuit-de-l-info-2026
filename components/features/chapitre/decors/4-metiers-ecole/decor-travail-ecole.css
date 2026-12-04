@@ -1,0 +1,25 @@
+/* Passage en fondu entre les deux scènes du chapitre 4 (DecorTravailEcole.tsx) */
+
+.tr-scene {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 1.2s ease,
+    visibility 0s linear 1.2s;
+}
+
+.tr-scene[data-visible="true"] {
+  transition:
+    opacity 1.2s ease,
+    visibility 0s;
+}
+
+/* Scène cachée : invisible et ses animations en pause, pour ne rien calculer pour rien */
+.tr-scene[data-visible="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.tr-scene[data-visible="false"] * {
+  animation-play-state: paused !important;
+}

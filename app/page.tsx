@@ -5,7 +5,9 @@ import Header from "@/components/layouts/Header";
 export default function Home() {
   return (
     <>
+      {/* Menu principal façon jeu : affiché seulement sur l'accueil */}
       <Header />
+
       <main className="relative min-h-dvh flex-1 overflow-hidden">
         <h1 className="sr-only">Rescapé de 2046, le récit d&apos;un homme revenu du futur</h1>
 
