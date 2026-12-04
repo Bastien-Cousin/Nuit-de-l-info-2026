@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Emotion } from "@/lib/chapitres";
+import type { Langue } from "@/lib/train";
 
 type DialogueProps = {
   repliques: string[];
@@ -11,6 +12,34 @@ type DialogueProps = {
   suite: { href: string; label: string };
   // Prévenu à chaque changement de réplique (pour faire évoluer le décor)
   onEtape?: (index: number) => void;
+  // Langue de l'interface (le chapitre train passe en anglais au contrôle britannique)
+  langue?: Langue;
+  // Traduction affichée sous certaines répliques
+  sousTitres?: (string | undefined)[];
+};
+
+// Textes de la boîte de dialogue dans les deux langues
+const TEXTES = {
+  fr: {
+    recit: "Récit du rescapé",
+    nom: "Le rescapé",
+    tout: "Afficher toute la réplique",
+    suivante: "Réplique suivante",
+    precedent: "Précédent",
+    suivant: "Suivant",
+    rejouer: "Rejouer",
+    position: (i: number, n: number) => `Réplique ${i} sur ${n}`,
+  },
+  en: {
+    recit: "The survivor's story",
+    nom: "The survivor",
+    tout: "Show the whole line",
+    suivante: "Next line",
+    precedent: "Previous",
+    suivant: "Next",
+    rejouer: "Replay",
+    position: (i: number, n: number) => `Line ${i} of ${n}`,
+  },
 };
 
 // Vitesse de frappe selon l'émotion du rescapé (en ms par lettre)
@@ -37,7 +66,15 @@ const BOUTON =
 
 // Boîte de dialogue du rescapé : le texte s'écrit lettre par lettre, comme sur une machine à écrire.
 // Clavier : → / Entrée / Espace pour avancer, ← pour revenir.
-export default function Dialogue({ repliques, emotion, suite, onEtape }: DialogueProps) {
+export default function Dialogue({
+  repliques,
+  emotion,
+  suite,
+  onEtape,
+  langue = "fr",
+  sousTitres,
+}: DialogueProps) {
+  const t = TEXTES[langue];
   const [index, setIndex] = useState(0);
   const [tape, setTape] = useState(0);
 
@@ -92,7 +129,7 @@ export default function Dialogue({ repliques, emotion, suite, onEtape }: Dialogu
 
   return (
     <section
-      aria-label="Récit du rescapé"
+      aria-label={t.recit}
       className="relative border border-foreground/15 bg-black/70 px-[clamp(20px,2.4vw,40px)] pt-8 pb-5 backdrop-blur-sm"
     >
       {COINS.map((coin) => (
@@ -101,20 +138,29 @@ export default function Dialogue({ repliques, emotion, suite, onEtape }: Dialogu
 
       {/* Étiquette avec le nom de celui qui parle */}
       <p className="absolute -top-3 left-[clamp(20px,2.4vw,40px)] border border-foreground/15 bg-background px-3 py-0.5 font-titre text-xs tracking-[0.2em] text-accent uppercase">
-        Le rescapé
+        {t.nom}
       </p>
 
       {/* Texte : cliquer dessus fait avancer, comme dans un jeu */}
       <button
         type="button"
         onClick={avancer}
-        aria-label={enCours ? "Afficher toute la réplique" : "Réplique suivante"}
+        aria-label={enCours ? t.tout : t.suivante}
         className="block min-h-[clamp(80px,12vh,120px)] w-full cursor-pointer text-left outline-none"
       >
         <span aria-hidden="true" className="font-titre text-[clamp(16px,1.35vw,21px)] leading-[1.65] text-foreground/90">
           {replique.slice(0, tape)}
           <span className={`curseur ml-0.5 inline-block h-[1.1em] w-[0.5em] translate-y-[0.2em] bg-accent/80 ${enCours ? "" : "opacity-0"}`} />
         </span>
+        {/* Sous-titre (traduction), une fois la réplique écrite */}
+        {sousTitres?.[index] && (
+          <span
+            lang={langue === "fr" ? "en" : "fr"}
+            className={`mt-2 block text-[clamp(13px,1vw,16px)] text-foreground/55 italic transition-opacity duration-500 ${enCours ? "opacity-0" : "opacity-100"}`}
+          >
+            {sousTitres[index]}
+          </span>
+        )}
       </button>
 
       {/* Version complète pour les lecteurs d'écran, annoncée à chaque nouvelle réplique */}
@@ -125,10 +171,10 @@ export default function Dialogue({ repliques, emotion, suite, onEtape }: Dialogu
       {/* Navigation : précédent, progression, suivant */}
       <div className="mt-4 flex items-center justify-between gap-4 border-t border-foreground/10 pt-4 text-foreground/60">
         <button type="button" onClick={reculer} disabled={index === 0} className={BOUTON}>
-          ‹ <span className="max-sm:sr-only">Précédent</span>
+          ‹ <span className="max-sm:sr-only">{t.precedent}</span>
         </button>
 
-        <ol aria-label={`Réplique ${index + 1} sur ${repliques.length}`} className="flex items-center gap-1.5">
+        <ol aria-label={t.position(index + 1, repliques.length)} className="flex items-center gap-1.5">
           {repliques.map((_, i) => (
             <li
               key={i}
@@ -140,7 +186,7 @@ export default function Dialogue({ repliques, emotion, suite, onEtape }: Dialogu
         {derniere && !enCours ? (
           <div className="flex items-center gap-5">
             <button type="button" onClick={() => aller(0)} className={BOUTON}>
-              ↺ <span className="max-sm:sr-only">Rejouer</span>
+              ↺ <span className="max-sm:sr-only">{t.rejouer}</span>
             </button>
             <Link href={suite.href} className={`${BOUTON} text-accent`}>
               <span className="max-sm:sr-only">{suite.label}</span> ›
@@ -148,7 +194,7 @@ export default function Dialogue({ repliques, emotion, suite, onEtape }: Dialogu
           </div>
         ) : (
           <button type="button" onClick={avancer} className={BOUTON}>
-            <span className="max-sm:sr-only">Suivant</span> ›
+            <span className="max-sm:sr-only">{t.suivant}</span> ›
           </button>
         )}
       </div>

@@ -1,11 +1,13 @@
 import Link from "next/link";
+import "./footer.css";
 
 // Petit footer discret, aligné à droite sur une seule ligne.
 // Il flotte en bas de l'écran, par-dessus le décor (le rescapé passe dessous).
+// Chaque lien existe en français et en anglais (le chapitre train passe la page en anglais)
 const LIENS = [
-  { href: "#", label: "Mentions légales" },
-  { href: "#", label: "Accessibilité" },
-  { href: "#", label: "Crédits" },
+  { href: "#", label: "Mentions légales", en: "Legal notice" },
+  { href: "#", label: "Accessibilité", en: "Accessibility" },
+  { href: "#", label: "Crédits", en: "Credits" },
 ];
 
 export default function Footer() {
@@ -16,7 +18,10 @@ export default function Footer() {
         {LIENS.map((lien) => (
           <li key={lien.label}>
             <Link href={lien.href} className="transition-colors hover:text-foreground hover:underline">
-              {lien.label}
+              <span className="vf">{lien.label}</span>
+              <span lang="en" className="ve">
+                {lien.en}
+              </span>
             </Link>
           </li>
         ))}

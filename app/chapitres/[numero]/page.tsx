@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Buste from "@/components/features/accueil/Buste";
 import SceneChapitre from "@/components/features/chapitre/SceneChapitre";
 import { CHAPITRES, chapitreSuivant, trouverChapitre } from "@/lib/chapitres";
+import { TRAIN_APRES } from "@/lib/train";
 
 // Tous les chapitres sont générés à l'avance : le récit marche aussi hors ligne
 export function generateStaticParams() {
@@ -34,10 +35,14 @@ async function ContenuChapitre({ params }: Pick<PageProps<"/chapitres/[numero]">
   const chapitre = trouverChapitre(numero);
   if (!chapitre) notFound();
 
+  // Le chapitre train (page à part) s'intercale après le chapitre TRAIN_APRES
   const suivant = chapitreSuivant(chapitre.numero);
-  const suite = suivant
-    ? { href: `/chapitres/${suivant.numero}`, label: `Chapitre ${suivant.numero}` }
-    : { href: "/", label: "Retour au menu" };
+  const suite =
+    chapitre.numero === TRAIN_APRES
+      ? { href: "/chapitres/train", label: "Chapitre train" }
+      : suivant
+        ? { href: `/chapitres/${suivant.numero}`, label: `Chapitre ${suivant.numero}` }
+        : { href: "/", label: "Retour au menu" };
 
   return (
     <>
@@ -55,6 +60,9 @@ async function ContenuChapitre({ params }: Pick<PageProps<"/chapitres/[numero]">
             {c.numero}
           </Link>
         ))}
+        <Link href="/chapitres/train" className="ml-3 text-xs underline">
+          train
+        </Link>
         <p className="mt-5 flex items-center gap-3 text-xs tracking-[0.28em] text-accent uppercase">
           <span aria-hidden="true" className="h-px w-8 bg-accent" />
           Chapitre {chapitre.numero} · {chapitre.annee}
