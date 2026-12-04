@@ -49,22 +49,30 @@ export default function Header() {
 
   return (
     <header className="pointer-events-none absolute inset-y-0 left-0 z-20 flex w-[min(30vw,520px)] min-w-[min(300px,88vw)] flex-col pt-[clamp(20px,4vh,44px)] pb-[calc(56px+3vh)] pl-[max(5vw,20px)]">
-      {/* Titre du jeu en haut à gauche, avec une accroche pour teaser l'histoire */}
-      <div className="ml-[8vw] whitespace-nowrap max-sm:ml-[4vw]">
-        <p className="font-titre text-[clamp(30px,4.3vw,72px)] leading-none text-foreground uppercase [text-shadow:0_0_28px_var(--halo)]">
-          Rescapé de <span className="text-accent">2046</span>
-        </p>
-        <p className="mt-3 flex items-center gap-3 text-[clamp(11px,0.95vw,14px)] tracking-[0.28em] text-foreground/65 uppercase max-sm:max-w-[80vw] max-sm:items-start max-sm:whitespace-normal max-sm:tracking-[0.2em]">
+      {/* Titre du jeu en haut à gauche, façon couverture de carnet :
+          une petite mention au-dessus, « Rescapé » en grand, et 2046 tamponné à l'encre laiton */}
+      <div className="whitespace-nowrap">
+        <p className="flex items-center gap-3 text-[clamp(10px,0.85vw,13px)] tracking-[0.32em] text-accent uppercase">
           <span aria-hidden="true" className="h-px w-8 bg-accent" />
+          Journal de bord · 2026 → 2046
+        </p>
+        <p className="mt-[clamp(8px,1.4vh,16px)] font-titre leading-[0.9] text-foreground uppercase [text-shadow:0_0_32px_var(--halo)]">
+          <span className="block text-[clamp(46px,6.4vw,108px)] tracking-[0.02em]">Rescapé</span>
+          <span className="mt-[clamp(4px,0.8vh,10px)] flex items-center gap-[0.45em] text-[clamp(26px,3.1vw,52px)]">
+            <span className="text-foreground/70">de</span>
+            <span className="titre-tampon">2046</span>
+          </span>
+        </p>
+        <p className="mt-[clamp(14px,2.4vh,26px)] max-w-[34ch] border-l-2 border-accent/60 pl-3 text-[clamp(11px,0.95vw,14px)] leading-relaxed tracking-[0.2em] whitespace-normal text-foreground/65 uppercase">
           Vingt ans d&apos;avenir. Une seule mémoire qui s&apos;efface.
         </p>
       </div>
 
-      {/* Menu : grands boutons empilés ; au survol, un trait apparaît sous le libellé */}
-      <nav aria-label="Menu principal" className="pointer-events-auto mt-auto h-[min(56vh,560px)]">
-        <ul className="flex h-full flex-col gap-[clamp(10px,2.2vh,22px)]">
+      {/* Menu : boutons fins empilés ; au survol, un trait apparaît sous le libellé */}
+      <nav aria-label="Menu principal" className="pointer-events-auto mt-auto">
+        <ul className="flex flex-col gap-[clamp(8px,1.4vh,14px)]">
           {MENU.map((item, i) => (
-            <li key={item.href} className="flex-1">
+            <li key={item.href}>
               <Link
                 ref={(el) => {
                   liens.current[i] = el;
@@ -75,7 +83,7 @@ export default function Header() {
                 onMouseLeave={() => choisir(-1)}
                 onFocus={() => choisir(i)}
                 onBlur={() => choisir(-1)}
-                className="group relative flex h-full items-center border border-foreground/12 bg-black/35 px-[clamp(20px,2vw,36px)] font-titre text-[clamp(18px,1.75vw,28px)] leading-tight tracking-[0.03em] text-foreground/55 uppercase transition-[color,border-color,background-color] duration-300 outline-none data-[actif=true]:border-foreground/25 data-[actif=true]:bg-black/55 data-[actif=true]:text-foreground"
+                className="group relative flex items-center border border-foreground/12 bg-black/35 px-[clamp(20px,2vw,36px)] py-[clamp(10px,1.6vh,16px)] font-titre text-[clamp(18px,1.75vw,28px)] leading-tight tracking-[0.03em] text-foreground/55 uppercase transition-[color,border-color,background-color] duration-300 outline-none data-[actif=true]:border-foreground/25 data-[actif=true]:bg-black/55 data-[actif=true]:text-foreground"
               >
                 {COINS.map((coin) => (
                   <span
@@ -84,7 +92,7 @@ export default function Header() {
                     className={`absolute -m-px h-3.5 w-3.5 border-accent opacity-0 transition-opacity duration-300 group-data-[actif=true]:opacity-100 ${coin}`}
                   />
                 ))}
-                <span className="relative inline-block pb-2">
+                <span className="relative inline-block pb-1">
                   {item.label}
                   <span
                     aria-hidden="true"
