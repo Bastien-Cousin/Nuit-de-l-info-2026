@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type CSSProperties, type RefObject } from "react";
+import { moinsAnimations } from "@/lib/options";
 
 // Outils communs à tous les décors de chapitre.
 
@@ -22,7 +23,8 @@ export const profondeur = (px: number) => ({ "--p": `${px}px` }) as CSSPropertie
 export function useParallaxe(racine: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = racine.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Pas de parallaxe si le visiteur veut moins d'animations (appareil ou page Options)
+    if (!el || moinsAnimations()) return;
     const onMove = (e: PointerEvent) => {
       el.style.setProperty("--px", String(e.clientX / window.innerWidth - 0.5));
       el.style.setProperty("--py", String(e.clientY / window.innerHeight - 0.5));

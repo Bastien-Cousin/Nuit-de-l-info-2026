@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Caveat, Geist, Geist_Mono, Special_Elite } from "next/font/google";
 import "./globals.css";
+import AppliquerOptions from "@/components/layouts/AppliquerOptions";
 import Footer from "@/components/layouts/footer/Footer";
+import ScriptOptions from "@/components/layouts/ScriptOptions";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,8 +38,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} ${specialElite.variable} ${caveat.variable} h-full antialiased`}
+      // Le script des réglages (et le chapitre train) posent des attributs sur <html> avant React
+      suppressHydrationWarning
     >
+      <head>
+        {/* Réglages du visiteur (animations, taille du texte) appliqués avant le premier affichage */}
+        <ScriptOptions />
+      </head>
       <body className="relative flex min-h-dvh flex-col bg-background font-sans text-foreground">
+        <AppliquerOptions />
         {children}
         <Footer />
       </body>
