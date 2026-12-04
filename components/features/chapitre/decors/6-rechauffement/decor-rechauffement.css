@@ -1,0 +1,559 @@
+/* Décor du chapitre 6 (DecorRechauffement.tsx) : une ville française écrasée de chaleur, et les centres
+   de données des IA à l'horizon. Toutes les classes commencent par cl- pour éviter les conflits.
+   Le décor suit le récit grâce à l'attribut data-etape (0 à 4) posé sur .cl-decor. */
+
+.cl-decor {
+  --px: 0;
+  --py: 0;
+  --feu: 255, 120, 60;
+  --vert: 60, 220, 120;
+  --rouge: 235, 70, 55;
+}
+
+/* Chaque couche bouge selon la souris et sa profondeur (--p) */
+.cl-couche {
+  position: absolute;
+  inset: -30px;
+  transform: translate3d(calc(var(--px) * var(--p) * -1), calc(var(--py) * var(--p) * -1), 0);
+  transition: transform 0.6s ease-out;
+}
+
+/* ---------- Le ciel ---------- */
+
+/* Soir d'été encore supportable */
+.cl-ciel {
+  background: linear-gradient(#1b1426, #3d2233 35%, #a24a33 58%, #1c1916 72%);
+}
+
+/* La fournaise */
+.cl-ciel-rouge {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#2a0606, #7d160c 35%, #e0521f 58%, #1c1916 72%);
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+/* La nuit qui tombe, inquiétante */
+.cl-ciel-nuit {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#050307, #1d0707 45%, rgba(60, 12, 8, 0.6) 62%, transparent 75%);
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.cl-soleil {
+  position: absolute;
+  left: calc(30px + 50vw);
+  top: calc(30px + 6vh);
+  width: 15vh;
+  height: 15vh;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff1c4, #ffc25e 45%, #ff8a3a 70%);
+  box-shadow:
+    0 0 40px 10px rgba(255, 170, 80, 0.45),
+    0 0 120px 40px rgba(var(--feu), 0.25);
+  animation: cl-pulse 4s ease-in-out infinite;
+  transition:
+    scale 1.6s ease,
+    filter 1.6s ease,
+    translate 2s ease;
+}
+
+/* ---------- Les centres de données ---------- */
+
+.cl-centre {
+  position: absolute;
+  bottom: calc(30px + 56vh);
+  border-radius: 2px;
+  background: linear-gradient(#232026, #17151a);
+  box-shadow: inset 0 2px 0 #34303a;
+}
+
+/* Rangées de voyants des serveurs */
+.cl-leds {
+  position: absolute;
+  inset: 30% 8% 18%;
+  background: radial-gradient(circle, rgba(120, 230, 255, 0.85) 0 1.5px, transparent 2px) 0 0 / 10px 9px;
+  opacity: 0.7;
+  animation: cl-clignote 1.2s steps(2, end) infinite;
+}
+
+/* Ventilateurs sur le toit */
+.cl-ventilo {
+  position: absolute;
+  top: -2.6vh;
+  width: 2.6vh;
+  height: 2.6vh;
+  border-radius: 50%;
+  background: conic-gradient(#45404a 0 20%, #1c1a1f 0 33%, #45404a 0 53%, #1c1a1f 0 66%, #45404a 0 86%, #1c1a1f 0);
+  box-shadow: 0 0 0 2px #2c2830;
+  animation: cl-tourne 2s linear infinite;
+}
+
+/* Panache de chaleur qui monte des ventilateurs */
+.cl-panache {
+  position: absolute;
+  bottom: calc(100% + 1vh);
+  width: 3vh;
+  height: 3vh;
+  margin-left: -0.2vh;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--feu), 0.55), transparent 70%);
+  filter: blur(3px);
+  opacity: 0;
+}
+
+/* Fiche scotchée des centres de données (allure dans fiche-note.css) */
+.cl-etiquette {
+  --incline: 2deg;
+  left: calc(30px + 58vw);
+  top: calc(30px + 14vh);
+  width: 15vw;
+  white-space: normal;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+/* ---------- La ville ---------- */
+
+.cl-ville {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(30px + 52vh);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+/* Toits mansardés, comme dans n'importe quelle ville de France */
+.cl-toit {
+  position: relative;
+  flex-shrink: 0;
+  background: linear-gradient(#17121a 22%, #120e10 22%);
+  clip-path: polygon(0 100%, 0 22%, 12% 0, 88% 0, 100% 22%, 100% 100%);
+}
+
+.cl-cheminee {
+  position: absolute;
+  right: 18%;
+  top: 0;
+  width: 10%;
+  height: 12%;
+  background: #241c1c;
+}
+
+/* Fenêtres : allumées le soir, volets fermés en pleine chaleur */
+.cl-fenetre {
+  position: absolute;
+  top: 45%;
+  width: 14%;
+  height: 16%;
+  background: rgba(255, 196, 110, 0.75);
+  box-shadow: 0 0 6px rgba(255, 196, 110, 0.5);
+  transition:
+    background-color 0.8s ease,
+    box-shadow 0.8s ease;
+}
+
+/* La croix verte de la pharmacie, qui affiche la température */
+.cl-pharmacie {
+  position: absolute;
+  left: calc(30px + 48vw);
+  top: calc(30px + 26vh);
+  width: 8vh;
+  height: 8vh;
+}
+
+/* Le mât qui la tient */
+.cl-pharmacie::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0.5vh;
+  height: 17vh;
+  margin-left: -0.25vh;
+  background: #2b2528;
+}
+
+.cl-croix {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(var(--vert)), rgb(var(--vert))) center / 36% 100% no-repeat,
+    linear-gradient(rgb(var(--vert)), rgb(var(--vert))) center / 100% 36% no-repeat;
+  filter: drop-shadow(0 0 8px rgba(var(--vert), 0.8));
+}
+
+.cl-degres {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 2.3vh;
+  font-weight: 700;
+  color: #06250f;
+  animation: cl-affiche 0.5s ease-out both;
+}
+
+/* ---------- Premier plan ---------- */
+
+/* Terre sèche et craquelée */
+.cl-sol {
+  position: absolute;
+  inset: calc(30px + 52vh) 0 0 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 30 L25 26 L40 38 L70 30 L90 40 L120 32 M40 38 L44 60 M70 30 L66 0 M90 40 L100 60' fill='none' stroke='rgba(0,0,0,0.45)' stroke-width='1.5'/%3E%3C/svg%3E"),
+    linear-gradient(#3a2618, #22170f);
+}
+
+.cl-arbre {
+  position: absolute;
+  left: calc(30px + 60vw);
+  top: calc(30px + 33vh);
+  width: 10vw;
+  height: 19vh;
+}
+
+.cl-tronc {
+  position: absolute;
+  left: 47%;
+  bottom: 0;
+  width: 6%;
+  height: 58%;
+  border-radius: 2px;
+  background: #2a1d14;
+}
+
+/* Deux grosses branches */
+.cl-tronc::before,
+.cl-tronc::after {
+  content: "";
+  position: absolute;
+  bottom: 60%;
+  left: 30%;
+  width: 40%;
+  height: 70%;
+  border-radius: 2px;
+  background: #2a1d14;
+  transform-origin: 50% 100%;
+  rotate: -35deg;
+}
+
+.cl-tronc::after {
+  rotate: 40deg;
+}
+
+.cl-feuille {
+  position: absolute;
+  width: 1.1vw;
+  height: 0.8vw;
+  margin: -0.4vw 0 0 -0.55vw;
+  border-radius: 50% 0;
+  background: #4f7a3a;
+  transition: background-color 1.2s ease;
+}
+
+/* La balance du progrès (étape 3) */
+.cl-balance {
+  position: absolute;
+  left: calc(30px + 6vw);
+  top: calc(30px + 43vh);
+  width: min(28vw, 400px);
+  padding: 12px 14px 16px;
+  border: 1px solid rgba(230, 221, 208, 0.2);
+  background: rgba(16, 10, 8, 0.82);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: clamp(10px, 0.8vw, 13px);
+  line-height: 1.6;
+  color: #e6ddd0;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+
+.cl-entete {
+  margin-bottom: 10px;
+  font-size: 0.85em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Le fléau : une barre avec deux plateaux, qui penche du côté le plus lourd */
+.cl-fleau {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 2px solid #b8915a;
+  transition: rotate 1.4s cubic-bezier(0.5, 1.6, 0.5, 1) 0.6s;
+}
+
+/* Pivot de la balance */
+.cl-fleau::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  border: 7px solid transparent;
+  border-bottom-color: #b8915a;
+  translate: -50% -50%;
+}
+
+.cl-plateau {
+  display: flex;
+  flex-direction: column;
+}
+
+.cl-bien {
+  color: rgb(140, 225, 160);
+}
+
+.cl-mal {
+  text-align: right;
+  color: rgb(255, 140, 120);
+}
+
+/* ---------- Ambiance ---------- */
+
+/* L'air qui ondule au-dessus des toits */
+.cl-chaleur {
+  position: absolute;
+  inset: 25vh 0 30vh;
+  background: repeating-linear-gradient(transparent 0 7px, rgba(255, 190, 130, 0.05) 7px 10px);
+  -webkit-mask-image: linear-gradient(transparent, #000 40%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 40%, #000 70%, transparent);
+  opacity: 0.3;
+  animation: cl-ondule 2.4s linear infinite;
+  transition: opacity 1.6s ease;
+}
+
+.cl-vignette {
+  background:
+    linear-gradient(to bottom, rgba(20, 18, 16, 0.45), transparent 25%),
+    linear-gradient(to top, rgba(20, 18, 16, 0.85), transparent 40%),
+    radial-gradient(ellipse at 55% 40%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* ---------- Le décor suit le récit ---------- */
+
+/* À partir de l'étape 1 : les centres de données tournent à plein régime */
+.cl-decor:not([data-etape="0"]) .cl-ventilo {
+  animation-duration: 0.4s;
+}
+
+.cl-decor:not([data-etape="0"]) .cl-panache {
+  animation: cl-monte 3.2s ease-out infinite;
+}
+
+.cl-decor[data-etape="1"] .cl-etiquette {
+  opacity: 1;
+  transform: none;
+}
+
+/* Les feuilles commencent à jaunir */
+.cl-decor[data-etape="1"] .cl-feuille {
+  background: #a3963a;
+}
+
+/* À partir de l'étape 2 : la fournaise */
+.cl-decor:not([data-etape="0"]):not([data-etape="1"]) .cl-ciel-rouge {
+  opacity: 1;
+}
+
+.cl-decor:not([data-etape="0"]):not([data-etape="1"]) .cl-soleil {
+  scale: 1.35;
+  filter: saturate(1.4) hue-rotate(-12deg);
+}
+
+.cl-decor:not([data-etape="0"]):not([data-etape="1"]) .cl-chaleur {
+  opacity: 1;
+}
+
+.cl-decor:not([data-etape="0"]):not([data-etape="1"]) .cl-feuille {
+  background: #8a5a2a;
+  animation: cl-tombe 2.4s ease-in both;
+}
+
+.cl-decor[data-etape="2"] .cl-degres,
+.cl-decor[data-etape="3"] .cl-degres {
+  color: #ff2b1a;
+  text-shadow: 0 0 6px rgba(255, 60, 30, 0.9);
+  animation:
+    cl-affiche 0.5s ease-out both,
+    cl-alerte 0.9s steps(2, end) 0.5s infinite;
+}
+
+/* Volets fermés : à midi, personne ne sort */
+.cl-decor[data-etape="2"] .cl-fenetre,
+.cl-decor[data-etape="3"] .cl-fenetre {
+  background: repeating-linear-gradient(#3a2a22 0 2px, #241a15 2px 4px);
+  box-shadow: none;
+}
+
+/* Étape 3 : la balance penche du mauvais côté */
+.cl-decor[data-etape="3"] .cl-balance {
+  opacity: 1;
+  transform: none;
+}
+
+.cl-decor[data-etape="3"] .cl-fleau {
+  rotate: 6deg;
+}
+
+/* Étape 4 : la nuit tombe, et personne ne sait ce qui vient après */
+.cl-decor[data-etape="4"] .cl-ciel-nuit {
+  opacity: 1;
+}
+
+.cl-decor[data-etape="4"] .cl-soleil {
+  translate: 0 30vh;
+}
+
+.cl-decor[data-etape="4"] .cl-degres {
+  color: #ff2b1a;
+  animation:
+    cl-affiche 0.5s ease-out both,
+    cl-alerte 1.6s ease-in-out infinite;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes cl-pulse {
+  50% {
+    box-shadow:
+      0 0 55px 16px rgba(255, 170, 80, 0.55),
+      0 0 160px 60px rgba(var(--feu), 0.3);
+  }
+}
+
+@keyframes cl-tourne {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes cl-clignote {
+  to {
+    background-position: 5px 0;
+  }
+}
+
+@keyframes cl-monte {
+  from {
+    translate: 0 0;
+    scale: 1;
+    opacity: 0.9;
+  }
+  to {
+    translate: 0.6vw -12vh;
+    scale: 3.5;
+    opacity: 0;
+  }
+}
+
+@keyframes cl-affiche {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+@keyframes cl-alerte {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes cl-tombe {
+  to {
+    translate: var(--derive) 22vh;
+    rotate: 220deg;
+    opacity: 0;
+  }
+}
+
+@keyframes cl-ondule {
+  from {
+    background-position: 0 0;
+    transform: skewX(0deg);
+  }
+  50% {
+    transform: skewX(1.5deg);
+  }
+  to {
+    background-position: 0 -10px;
+    transform: skewX(0deg);
+  }
+}
+
+/* Sur mobile : la pharmacie et les panneaux passent sous le titre, l'arbre disparaît */
+@media (max-width: 767px) {
+  .cl-pharmacie {
+    left: calc(30px + 8vw);
+    top: calc(30px + 40vh);
+    width: 6vh;
+    height: 6vh;
+  }
+
+  .cl-degres {
+    font-size: 1.8vh;
+  }
+
+  .cl-arbre {
+    display: none;
+  }
+
+  /* Le soleil passe sous le titre pour ne pas gêner sa lecture */
+  .cl-soleil {
+    left: calc(30px + 34vw);
+    top: calc(30px + 29vh);
+    width: 11vh;
+    height: 11vh;
+  }
+
+  /* La fiche descend sur le sol, sous la ville, pour ne cacher ni le soleil ni la pharmacie */
+  .cl-etiquette {
+    left: calc(30px + 6vw);
+    top: calc(30px + 47vh);
+    width: 60vw;
+  }
+
+  .cl-balance {
+    top: calc(30px + 31vh);
+    width: 64vw;
+  }
+}
+
+/* Pour les visiteurs qui demandent moins d'animations : décor immobile */
+@media (prefers-reduced-motion: reduce) {
+  .cl-decor *,
+  .cl-decor[data-etape] .cl-panache,
+  .cl-decor[data-etape] .cl-feuille,
+  .cl-decor[data-etape] .cl-degres,
+  .cl-decor[data-etape] .cl-ventilo {
+    animation: none !important;
+  }
+
+  .cl-decor:not([data-etape="0"]):not([data-etape="1"]) .cl-feuille {
+    opacity: 0;
+  }
+
+  .cl-couche {
+    transform: none;
+  }
+}
